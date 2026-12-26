@@ -961,7 +961,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ==================== FIREBASE & ONLINE STATE ====================
@@ -1038,33 +1038,36 @@
     }
 
     async function ensureBackgroundAuth() {
-      if (!auth) return false;
-      if (auth.currentUser) return true;
-      try {
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        return !!auth.currentUser;
-      } catch (e) {
-        console.warn('Auth fallback warning:', e);
-        return false;
-      }
+      return !!auth?.currentUser;
     }
 
+    // Tên đăng nhập -> email nội bộ để dùng Firebase Authentication
+    async function nameToEmail(name) {
+      const bytes = new TextEncoder().encode(name.trim().normalize('NFC').toLowerCase());
+      const hash = await crypto.subtle.digest('SHA-256', bytes);
+      const hex = [...new Uint8Array(hash)].map(x => x.toString(16).padStart(2, '0')).join('');
+      return `u${hex.slice(0, 40)}@ather-duel.firebaseapp.com`;
+    }
+
+    const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
     try {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-        firebaseReady = true;
-        ensureBackgroundAuth();
-      }
+      const app = initializeApp({
+        apiKey: "AIzaSyCBbrn8ILz4-m1gozo8QatHE7267aa1aME",
+        authDomain: "ather-duel.firebaseapp.com",
+        projectId: "ather-duel",
+        storageBucket: "ather-duel.firebasestorage.app",
+        messagingSenderId: "896210704078",
+        appId: "1:896210704078:web:e198b12cbec1d01434229f"
+      });
+      db = getFirestore(app);
+      auth = getAuth(app);
+      firebaseReady = true;
     } catch (e) {
       console.warn("Firebase init error:", e);
     }
+
+
 
     let currentRoomId = null;
     let roomUnsubscribe = null;
@@ -1316,7 +1319,7 @@
       const ok = await ensureBackgroundAuth();
       if (!ok) return;
       try {
-        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'accounts', currentAccountKey), {
+        await setDoc(doc(db, 'saves', auth.currentUser.uid), {
           name: playerProfile.name,
           avatar: playerProfile.avatar,
           gold: playerProfile.gold,
@@ -1370,18 +1373,13 @@
         };
 
         if (db) {
-          const ok = await ensureBackgroundAuth();
-          if (ok) {
-            const accRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', accKey);
-            const existingSnap = await getDoc(accRef);
-            if (existingSnap.exists()) {
-              showAuthError('Tên hiển thị này đã được người khác đăng ký! Hãy chọn tên khác.');
-              btn.disabled = false;
-              btn.textContent = '✨ Tạo Tài Khoản (Khởi Đầu Lv.0)';
-              return;
-            }
-            await setDoc(accRef, newProfile);
-          }
+          if (/[<>]/.test(name) || name.length > 30) { showAuthError('Tên tối đa 30 ký tự, không chứa < >.'); return; }
+          // Chuyển tiến trình đã lưu trên máy (bản trước) lên tài khoản mới
+          const old = localAccounts()[accKey];
+          if (old && old.passwordHash === passHash) Object.assign(newProfile, old);
+          delete newProfile.passwordHash;
+          const cred = await createUserWithEmailAndPassword(auth, await nameToEmail(name), password);
+          await setDoc(doc(db, 'saves', cred.user.uid), newProfile);
         } else {
           const all = localAccounts();
           if (all[accKey]) { showAuthError('Tên này đã có trên máy, hãy đăng nhập.'); return; }
@@ -1396,7 +1394,7 @@
         showScreen('menu');
       } catch (err) {
         console.error(err);
-        showAuthError('Không thể đăng ký tài khoản lúc này. Vui lòng thử lại.');
+        showAuthError(err.code === 'auth/email-already-in-use' ? 'Tên này đã được đăng ký! Hãy đăng nhập hoặc chọn tên khác.' : `Không thể đăng ký (${escapeHtml(err.code || err.message)}).`);
       } finally {
         btn.disabled = false;
         btn.textContent = '✨ Tạo Tài Khoản (Khởi Đầu Lv.0)';
@@ -1425,22 +1423,11 @@
           data = localAccounts()[accKey];
           if (!data) { showAuthError('Tài khoản không tồn tại! Hãy chuyển sang tab "Đăng Ký Mới".'); return; }
         } else {
-        const ok = await ensureBackgroundAuth();
-        if (!ok) {
-          showAuthError('Không thể xác thực kết nối. Vui lòng tải lại trang.');
-          return;
+        const cred = await signInWithEmailAndPassword(auth, await nameToEmail(name), password);
+        const snap = await getDoc(doc(db, 'saves', cred.user.uid));
+        data = snap.exists() ? snap.data() : {};
         }
-
-        const accRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', accKey);
-        const snap = await getDoc(accRef);
-        if (!snap.exists()) {
-          showAuthError('Tài khoản không tồn tại! Hãy chuyển sang tab "Đăng Ký Mới".');
-          return;
-        }
-
-        data = snap.data();
-        }
-        if (data.passwordHash !== passHash) {
+        if (!db && data.passwordHash !== passHash) {
           showAuthError('Mật khẩu không chính xác!');
           return;
         }
@@ -1462,7 +1449,9 @@
         showScreen('menu');
       } catch (err) {
         console.error(err);
-        showAuthError('Lỗi khi đăng nhập. Vui lòng thử lại.');
+        showAuthError(err.code === 'auth/invalid-credential'
+          ? 'Sai tên hoặc mật khẩu. Nếu chưa có tài khoản online, hãy chọn "Đăng Ký Mới".'
+          : `Lỗi khi đăng nhập (${escapeHtml(err.code || err.message)}).`);
       } finally {
         btn.disabled = false;
         btn.textContent = '🚀 Đăng Nhập Vào Đấu Trường';
@@ -1471,6 +1460,7 @@
 
     window.logoutAccount = function() {
       currentAccountKey = null;
+      if (auth) signOut(auth);
       stopCriticalAlert();
       document.getElementById('header-player-pill').classList.add('hidden');
       showScreen('login');
@@ -2368,7 +2358,7 @@
     async function syncOnlineState(bannerText = null, bannerColor = 'gold') {
       if (!gameState || !gameState.isOnline || !currentRoomId || !db) return;
       lastSyncedSeq++;
-      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomId);
+      const roomRef = doc(db, 'gameRooms', currentRoomId);
       const payload = myRole === 'host'
         ? JSON.parse(JSON.stringify(gameState))
         : serializePerspectiveForOpponent(gameState);
@@ -2395,11 +2385,13 @@
       myRole = 'host';
       lastSyncedSeq = 0;
 
-      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+      const roomRef = doc(db, 'gameRooms', code);
       await setDoc(roomRef, {
         code,
         status: 'waiting',
         mode,
+        hostUid: auth.currentUser.uid,
+        guestUid: null,
         hostId: currentAccountKey,
         hostName: playerProfile.name,
         hostAvatar: playerProfile.avatar,
@@ -2432,7 +2424,7 @@
     window.cancelCreatedRoom = async function() {
       if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
       if (currentRoomId && db) {
-        try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomId)); } catch (e) {}
+        try { await deleteDoc(doc(db, 'gameRooms', currentRoomId)); } catch (e) {}
       }
       currentRoomId = null;
       document.getElementById('waiting-room-box').classList.add('hidden');
@@ -2441,14 +2433,14 @@
     function subscribeOpenRooms() {
       if (!db) return;
       if (lobbyUnsubscribe) lobbyUnsubscribe();
-      const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rooms');
+      const roomsCol = collection(db, 'gameRooms');
       lobbyUnsubscribe = onSnapshot(roomsCol, (snap) => {
         const listEl = document.getElementById('open-rooms-list');
         if (!listEl) return;
         const waitingRooms = [];
         snap.forEach(d => {
           const data = d.data();
-          if (data.status === 'waiting' && data.hostId !== currentAccountKey) {
+          if (data.status === 'waiting' && data.hostUid !== auth.currentUser?.uid) {
             waitingRooms.push(data);
           }
         });
@@ -2459,7 +2451,9 @@
         }
 
         listEl.innerHTML = '';
-        waitingRooms.forEach(r => {
+        waitingRooms.forEach(raw => {
+          const r = { ...raw };
+          ['code', 'mode', 'hostName', 'hostAvatar', 'hostBadge'].forEach(k => { if (typeof r[k] === 'string' && !r[k].startsWith('data:')) r[k] = escapeHtml(r[k]); });
           const item = document.createElement('div');
           item.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-400 transition';
           item.innerHTML = `
@@ -2493,7 +2487,7 @@
       if (!db) return;
       const ok = await ensureBackgroundAuth();
       if (!ok) return;
-      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+      const roomRef = doc(db, 'gameRooms', code);
       const snap = await getDoc(roomRef);
       if (!snap.exists()) {
         showInfoModal('Không Tìm Thấy Phòng', `Mã phòng <b>${code}</b> không tồn tại hoặc đã đóng.`);
@@ -2511,6 +2505,7 @@
 
       await updateDoc(roomRef, {
         status: 'playing',
+        guestUid: auth.currentUser.uid,
         guestId: currentAccountKey,
         guestName: playerProfile.name,
         guestAvatar: playerProfile.avatar,
@@ -2522,7 +2517,7 @@
 
     function listenToRoom(code) {
       if (roomUnsubscribe) roomUnsubscribe();
-      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+      const roomRef = doc(db, 'gameRooms', code);
 
       roomUnsubscribe = onSnapshot(roomRef, async (snap) => {
         if (!snap.exists()) return;
