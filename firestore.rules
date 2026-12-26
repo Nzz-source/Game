@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isLoggedIn() {
+      return request.auth != null;
+    }
+
+    // Tiến trình người chơi: chỉ chủ tài khoản đọc và ghi
+    match /saves/{uid} {
+      allow read, create, update: if isLoggedIn() && request.auth.uid == uid;
+    }
+
+    // Phòng đấu online
+    match /gameRooms/{roomId} {
+      allow read: if isLoggedIn();
+
+      allow create: if isLoggedIn()
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.status == 'waiting';
+
+      // Chủ phòng, khách đã vào, hoặc người đang xin vào phòng còn trống
+      allow update: if isLoggedIn()
+        && request.resource.data.hostUid == resource.data.hostUid
+        && (
+          request.auth.uid == resource.data.hostUid
+          || request.auth.uid == resource.data.guestUid
+          || (resource.data.status == 'waiting'
+              && request.resource.data.guestUid == request.auth.uid)
+        );
+
+      allow delete: if isLoggedIn()
+        && request.auth.uid == resource.data.hostUid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
