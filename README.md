@@ -1049,6 +1049,14 @@
       return `u${hex.slice(0, 40)}@ather-duel.firebaseapp.com`;
     }
 
+    // Máy chủ chưa cài đặt xong hoặc mất mạng -> chuyển sang lưu trên máy
+    function useLocalMode(err) {
+      const codes = ['permission-denied', 'not-found', 'unavailable', 'failed-precondition', 'auth/operation-not-allowed', 'auth/configuration-not-found', 'auth/network-request-failed', 'auth/unauthorized-domain'];
+      if (!db || !(codes.includes(err.code) || /offline|permission/i.test(err.message))) return false;
+      db = null;
+      return true;
+    }
+
     const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
     try {
@@ -1394,6 +1402,7 @@
         showScreen('menu');
       } catch (err) {
         console.error(err);
+        if (useLocalMode(err)) return window.handleRegisterSubmit(e);
         showAuthError(err.code === 'auth/email-already-in-use' ? 'Tên này đã được đăng ký! Hãy đăng nhập hoặc chọn tên khác.' : `Không thể đăng ký (${escapeHtml(err.code || err.message)}).`);
       } finally {
         btn.disabled = false;
@@ -1425,7 +1434,8 @@
         } else {
         const cred = await signInWithEmailAndPassword(auth, await nameToEmail(name), password);
         const snap = await getDoc(doc(db, 'saves', cred.user.uid));
-        data = snap.exists() ? snap.data() : {};
+        const old = localAccounts()[accKey];
+        data = snap.exists() ? snap.data() : (old && old.passwordHash === passHash ? old : {});
         }
         if (!db && data.passwordHash !== passHash) {
           showAuthError('Mật khẩu không chính xác!');
@@ -1449,6 +1459,7 @@
         showScreen('menu');
       } catch (err) {
         console.error(err);
+        if (useLocalMode(err)) return window.handleLoginSubmit(e);
         showAuthError(err.code === 'auth/invalid-credential'
           ? 'Sai tên hoặc mật khẩu. Nếu chưa có tài khoản online, hãy chọn "Đăng Ký Mới".'
           : `Lỗi khi đăng nhập (${escapeHtml(err.code || err.message)}).`);
