@@ -186,6 +186,28 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
     ::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.45); border-radius: 9999px; }
+
+    /* Xoay ngang bằng CSS khi máy không cho khóa hướng (ví dụ iPhone) */
+    html.force-land { overflow: hidden; }
+    html.force-land body { position: fixed; top: 0; left: 100vw; width: 100vh; width: 100dvh; height: 100vw; min-height: 0 !important; overflow: auto; transform: rotate(90deg); transform-origin: top left; }
+    html.land header { position: static; }
+    html.land body.in-duel header { display: none; }
+    html.land #screen-duel:not(.hidden) { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-content: start; max-width: none; padding: 4px; gap: 4px; }
+    html.land #screen-duel > :nth-child(2) { grid-column: 1; grid-row: 1; flex-direction: column; justify-content: flex-start; padding: 4px; }
+    html.land #screen-duel > :nth-child(3) { display: none; }
+    html.land #screen-duel > :nth-child(4) { grid-column: 2; grid-row: 1; padding: 4px; gap: 3px; }
+    html.land #screen-duel > :nth-child(5) { grid-column: 1 / -1; padding: 3px; display: flex; gap: 4px; margin: 0; }
+    html.land #screen-duel > :nth-child(5) > :first-child { width: 170px; flex: none; flex-direction: column; justify-content: center; margin: 0; }
+    html.land #my-hand { flex: 1; min-width: 0; min-height: 0; margin: 0; justify-content: flex-start; }
+    html.land #opp-st-zones > *, html.land #my-st-zones > * { height: 30px !important; min-height: 0 !important; overflow: hidden; }
+    html.land #opp-monster-zones > *, html.land #my-monster-zones > * { height: 54px !important; min-height: 0 !important; overflow: hidden; }
+    html.land #my-hand > * { height: 92px !important; min-height: 0 !important; overflow: hidden; }
+    html.land #screen-duel > :nth-child(2) { gap: 3px; }
+    html.land #screen-duel > :nth-child(2) > :last-child { flex-wrap: wrap; justify-content: center; gap: 3px; }
+    html.land #screen-duel > :nth-child(5) > :first-child { gap: 3px; }
+    html.land #opp-panel, html.land #my-panel { padding-top: 0; padding-bottom: 0; }
+    html.land [id^="modal-"]:not([id$="-box"]) { overflow: auto; }
+    html.land [id^="modal-"]:not([id$="-box"]) > * { max-height: 100%; overflow: auto; margin: auto; }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -194,6 +216,7 @@
   <div id="critical-vignette" class="hidden fixed inset-0 pointer-events-none z-40 critical-danger-vignette"></div>
 
   <!-- Top Navigation Header -->
+  <button id="btn-landscape" type="button" onclick="toggleLandscape()" class="fixed z-[60] right-1 bottom-1 px-2.5 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black shadow-lg lg:hidden">📱 Ngang</button>
   <header class="w-full bg-slate-950/90 border-b border-amber-500/25 backdrop-blur-md sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="showScreen('menu')">
@@ -659,6 +682,7 @@
           <span>🌍 Sân:</span>
           <b id="field-spell-name" class="text-white">Trống</b>
         </div>
+        <button id="btn-quit-match" onclick="confirmQuitMatch()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold border border-slate-700">✖ Kết thúc trận</button>
         <button onclick="confirmSurrender()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300 text-xs border border-slate-700 transition" title="Đầu hàng">
           🏳️
         </button>
@@ -961,7 +985,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ==================== FIREBASE & ONLINE STATE ====================
@@ -1398,6 +1422,7 @@
         currentAccountKey = accKey;
         playerProfile = { ...newProfile };
         applyProfileUI();
+        saveSession();
         playSfx('coin');
         showScreen('menu');
       } catch (err) {
@@ -1443,18 +1468,9 @@
         }
 
         currentAccountKey = accKey;
-        playerProfile = {
-          name: data.name || name,
-          avatar: data.avatar || '🐉',
-          gold: data.gold || 0,
-          ruby: data.ruby || 0,
-          level: data.level || 0,
-          xp: data.xp || 0,
-          ownedBadges: data.ownedBadges || [],
-          equippedBadge: data.equippedBadge || null,
-          customDeck: (Array.isArray(data.customDeck) && data.customDeck.length === 40) ? data.customDeck : [...DEFAULT_DECK_40]
-        };
+        playerProfile = profileFrom(data, name);
         applyProfileUI();
+        saveSession();
         playSfx('coin');
         showScreen('menu');
       } catch (err) {
@@ -1469,13 +1485,86 @@
       }
     };
 
+    function profileFrom(data, name) {
+      return {
+        name: data.name || name,
+        avatar: data.avatar || '🐉',
+        gold: data.gold || 0,
+        ruby: data.ruby || 0,
+        level: data.level || 0,
+        xp: data.xp || 0,
+        ownedBadges: data.ownedBadges || [],
+        equippedBadge: data.equippedBadge || null,
+        customDeck: (Array.isArray(data.customDeck) && data.customDeck.length === 40) ? data.customDeck : [...DEFAULT_DECK_40]
+      };
+    }
+
+    // Nhớ phiên đăng nhập (không lưu mật khẩu)
+    function saveSession() {
+      try { localStorage.setItem('aether_session', JSON.stringify({ key: currentAccountKey, cloud: !!db })); } catch (e) {}
+    }
+
+    async function restoreSession() {
+      try {
+        const session = JSON.parse(localStorage.getItem('aether_session'));
+        if (!session) return;
+        let data;
+        if (session.cloud && db) {
+          const user = await new Promise(res => { const stop = onAuthStateChanged(auth, u => { setTimeout(() => stop(), 0); res(u); }); });
+          if (!user) return;
+          const snap = await getDoc(doc(db, 'saves', user.uid));
+          if (!snap.exists()) return;
+          data = snap.data();
+        } else if (!session.cloud) {
+          data = localAccounts()[session.key];
+          if (!data) return;
+          db = null;
+        } else return;
+        if (currentAccountKey) return;
+        currentAccountKey = session.key;
+        playerProfile = profileFrom(data, session.key);
+        applyProfileUI();
+        showScreen('menu');
+      } catch (e) {
+        console.warn('Không khôi phục được phiên đăng nhập:', e);
+      }
+    }
+
     window.logoutAccount = function() {
+      try { localStorage.removeItem('aether_session'); } catch (e) {}
       currentAccountKey = null;
       if (auth) signOut(auth);
       stopCriticalAlert();
       document.getElementById('header-player-pill').classList.add('hidden');
       showScreen('login');
     };
+
+    // ==================== CHẾ ĐỘ NGANG CHO ĐIỆN THOẠI ====================
+    let wantLand = false;
+    function applyLand() {
+      const portrait = window.innerHeight > window.innerWidth;
+      const short = !portrait && window.innerHeight <= 500;
+      document.documentElement.classList.toggle('force-land', wantLand && portrait);
+      document.documentElement.classList.toggle('land', (wantLand && portrait) || short);
+      document.getElementById('btn-landscape').textContent = wantLand ? '📱 Dọc' : '📱 Ngang';
+    }
+    window.toggleLandscape = async function() {
+      wantLand = !wantLand;
+      try {
+        if (wantLand) {
+          await document.documentElement.requestFullscreen();
+          await screen.orientation.lock('landscape');
+        } else {
+          screen.orientation?.unlock?.();
+          if (document.fullscreenElement) await document.exitFullscreen();
+        }
+      } catch (e) { /* không khóa được thì xoay bằng CSS */ }
+      applyLand();
+    };
+    window.addEventListener('resize', applyLand);
+    new MutationObserver(() => document.body.classList.toggle('in-duel', !document.getElementById('screen-duel').classList.contains('hidden')))
+      .observe(document.getElementById('screen-duel'), { attributes: true, attributeFilter: ['class'] });
+    applyLand();
 
     function localAccounts() {
       try { return JSON.parse(localStorage.getItem('aether_accounts')) || {}; } catch (e) { return {}; }
@@ -2608,6 +2697,7 @@
 
     // ==================== GAME FLOW (AI & PUZZLES) ====================
     window.startDuel = function(mode) {
+      setHint('Chọn một lá bài trên tay để Triệu hồi hoặc Úp bài.');
       roomUnsubscribe?.(); roomUnsubscribe = null;
       if (playerProfile.customDeck.length !== 40) {
         showInfoModal('Bộ Bài Chưa Đủ 40 Lá', 'Vui lòng hoàn thiện đủ 40 lá bài trong mục Xây Dựng Bộ Bài trước khi đấu!');
@@ -3432,7 +3522,7 @@
         syncOnlineState(`LƯỢT CỦA ${gameState.opp.name.toUpperCase()}`, 'cyan');
       } else {
         setHint('Đối thủ AI đang suy nghĩ...');
-        setTimeout(runAITurn, 950);
+        aiLater(runAITurn, 950);
       }
     };
 
@@ -3494,7 +3584,7 @@
         }
       }
 
-      setTimeout(() => {
+      aiLater(() => {
         if (!gameState || gameState.over) return;
         if (gameState.opp.frozenTurns > 0) {
           gameState.opp.frozenTurns = 0;
@@ -3545,7 +3635,7 @@
 
       if (canAttack) {
         executeAttack('opp', idx, 'me', targetIdx);
-        setTimeout(() => {
+        aiLater(() => {
           if (attacker.attacksLeft > 0 && attacker.canAttack) performNextAIAttack(idx);
           else performNextAIAttack(idx + 1);
         }, 900);
@@ -3618,12 +3708,36 @@
       modal.classList.remove('hidden');
     }
 
+    window.surrenderNow = function() {
+      closeModal('modal-info');
+      if (gameState) endGame('opp', 'Bạn đã chủ động đầu hàng.');
+    };
+
+    window.confirmQuitMatch = function() {
+      showInfoModal('Kết Thúc Trận', 'Rời trận đấu với máy? Trận này không tính thắng thua và không có thưởng.',
+        `<button onclick="closeModal('modal-info')" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold">Đấu Tiếp</button>
+         <button onclick="quitMatch()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Kết Thúc</button>`);
+    };
+    window.quitMatch = function() {
+      if (gameState) gameState.over = true;
+      stopTurnTimer();
+      stopCriticalAlert();
+      document.querySelectorAll('[id^=modal-]:not([id$=-box])').forEach(m => m.classList.add('hidden'));
+      showScreen('menu');
+    };
+
+    // Bộ hẹn giờ của AI chỉ chạy nếu vẫn đúng trận đó
+    function aiLater(fn, ms) {
+      const match = gameState;
+      setTimeout(() => { if (gameState === match && !match.over) fn(); }, ms);
+    }
+
     window.confirmSurrender = function() {
       showInfoModal(
         'Xác Nhận Đầu Hàng',
         'Bạn có chắc chắn muốn đầu hàng trận đấu này không?',
         `<button onclick="closeModal('modal-info')" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold">Tiếp Tục Đấu</button>
-         <button onclick="closeModal('modal-info'); endGame('opp', 'Bạn đã chủ động đầu hàng.')" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Đầu Hàng</button>`
+         <button onclick="surrenderNow()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Đầu Hàng</button>`
       );
     };
 
@@ -3731,6 +3845,7 @@
 
     function updateUI() {
       if (!gameState) return;
+      document.getElementById('btn-quit-match').classList.toggle('hidden', !!gameState.isOnline);
 
       document.getElementById('my-lp').textContent = gameState.me.lp;
       document.getElementById('opp-lp').textContent = gameState.opp.lp;
@@ -3912,6 +4027,8 @@
         `<button onclick="closeModal('modal-info')" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">Đóng</button>`;
       openModal('modal-info');
     }
+
+    restoreSession();
   </script>
 </body>
 </html>
