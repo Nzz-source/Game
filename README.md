@@ -962,7 +962,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ==================== FIREBASE & ONLINE STATE ====================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'aether-duel-default';
@@ -2345,6 +2345,7 @@
         ruleShift: clone.ruleShift,
         fieldSpell: clone.fieldSpell,
         over: clone.over,
+        winner: clone.winner === 'me' ? 'opp' : 'me',
         me: clone.opp,
         opp: clone.me
       };
@@ -2361,6 +2362,7 @@
         fieldSpell: remoteState.fieldSpell,
         selectedAttackerIdx: null,
         over: remoteState.over,
+        winner: remoteState.winner === 'me' ? 'opp' : 'me',
         me: remoteState.opp,
         opp: remoteState.me
       };
@@ -2376,7 +2378,8 @@
 
       try {
         await updateDoc(roomRef, {
-          stateData: JSON.stringify(payload),
+          ...(gameState.over ? { status: 'finished' } : {}),
+          stateData: JSON.stringify(payload, (k, v) => k === 'avatar' || k === '_justDrawn' ? undefined : v),
           seq: lastSyncedSeq,
           lastBanner: bannerText ? { text: bannerText, color: bannerColor, seq: lastSyncedSeq } : null,
           updatedAt: Date.now()
@@ -2392,6 +2395,8 @@
       if (!ok) return;
       const mode = document.getElementById('create-room-mode').value;
       const code = generateRoomCode();
+      gameState = null;
+      stopTurnTimer();
       currentRoomId = code;
       myRole = 'host';
       lastSyncedSeq = 0;
@@ -2445,7 +2450,7 @@
       if (!db) return;
       if (lobbyUnsubscribe) lobbyUnsubscribe();
       const roomsCol = collection(db, 'gameRooms');
-      lobbyUnsubscribe = onSnapshot(roomsCol, (snap) => {
+      lobbyUnsubscribe = onSnapshot(query(roomsCol, where('status', '==', 'waiting')), (snap) => {
         const listEl = document.getElementById('open-rooms-list');
         if (!listEl) return;
         const waitingRooms = [];
@@ -2510,6 +2515,8 @@
         return;
       }
 
+      gameState = null;
+      stopTurnTimer();
       currentRoomId = code;
       myRole = 'guest';
       lastSyncedSeq = 0;
@@ -2556,7 +2563,12 @@
           const parsed = JSON.parse(data.stateData);
           const incomingState = myRole === 'host' ? parsed : deserializeOpponentUpdate(parsed);
 
-          if (!gameState) {
+          const oldState = gameState?.isOnline ? gameState : null;
+          incomingState.isOnline = true; // dữ liệu do khách gửi không kèm cờ này
+          incomingState.selectedAttackerIdx = null;
+          incomingState.me.avatar = playerProfile.avatar;
+          incomingState.opp.avatar = (myRole === 'host' ? data.guestAvatar : data.hostAvatar) || '⚔️';
+          if (!oldState) {
             if (lobbyUnsubscribe) { lobbyUnsubscribe(); lobbyUnsubscribe = null; }
             currentMode = incomingState.mode || 'standard';
             gameState = incomingState;
@@ -2573,13 +2585,15 @@
           updateUI();
           updateCriticalAlertState(gameState.me.lp);
           if (isMyTurn() && !gameState.over) {
-            startTurnTimer();
+            // chỉ đặt lại đồng hồ khi sang lượt mới
+            if (!turnTimerInterval || oldState?.turn !== gameState.turn) startTurnTimer();
           } else {
             stopTurnTimer();
           }
 
           if (gameState.over) {
-            const didIWin = gameState.me.lp > 0 && gameState.opp.lp <= 0;
+            const didIWin = gameState.winner === 'me';
+            roomUnsubscribe?.(); roomUnsubscribe = null;
             triggerEndgameModal(didIWin, 'Trận đấu Online PvP đã kết thúc!');
           }
         }
@@ -2588,6 +2602,7 @@
 
     // ==================== GAME FLOW (AI & PUZZLES) ====================
     window.startDuel = function(mode) {
+      roomUnsubscribe?.(); roomUnsubscribe = null;
       if (playerProfile.customDeck.length !== 40) {
         showInfoModal('Bộ Bài Chưa Đủ 40 Lá', 'Vui lòng hoàn thiện đủ 40 lá bài trong mục Xây Dựng Bộ Bài trước khi đấu!');
         return;
@@ -2602,6 +2617,7 @@
     };
 
     window.startPuzzle = function(idx) {
+      roomUnsubscribe?.(); roomUnsubscribe = null;
       closeModal('modal-puzzles');
       currentMode = 'puzzle';
       currentPuzzleIdx = idx;
@@ -3090,7 +3106,8 @@
         return;
       }
 
-      if (responder === 'opp' && !gameState.isOnline) {
+      if (responder === 'opp') {
+        // Online: bẫy của đối thủ tự lật, tránh trận đấu bị treo
         const chosen = validCards[0];
         triggerTrapCard('opp', chosen.idx, triggerType, context, onComplete);
       } else if (responder === 'me') {
@@ -3550,6 +3567,7 @@
     async function endGame(winnerSide, reason) {
       if (gameState.over) return;
       gameState.over = true;
+      gameState.winner = winnerSide;
       stopTurnTimer();
       stopCriticalAlert();
       updateUI();
