@@ -2098,7 +2098,7 @@
       const startLP = (ruleShift && ruleShift.name === 'Luật Tốc Chiến') ? 6000 : 10000;
 
       const myDeck = build40CardDeck(playerProfile.customDeck);
-      const oppDeck = build40CardDeck(DEFAULT_DECK_40);
+      const oppDeck = build40CardDeck(onlineOpts?.oppDeck);
 
       const state = {
         mode,
@@ -2501,6 +2501,10 @@
 
     window.joinOnlineRoom = async function(code) {
       if (!db) return;
+      if (playerProfile.customDeck.length !== 40) {
+        showInfoModal('Bộ Bài Chưa Đủ 40 Lá', 'Vui lòng hoàn thiện bộ bài 40 lá trước khi vào phòng.');
+        return;
+      }
       const ok = await ensureBackgroundAuth();
       if (!ok) return;
       const roomRef = doc(db, 'gameRooms', code);
@@ -2525,6 +2529,7 @@
         status: 'playing',
         guestUid: auth.currentUser.uid,
         guestId: currentAccountKey,
+        guestDeck: playerProfile.customDeck,
         guestName: playerProfile.name,
         guestAvatar: playerProfile.avatar,
         guestBadge: playerProfile.equippedBadge || null
@@ -2548,7 +2553,8 @@
           gameState = createInitialState(currentMode, {
             oppName: data.guestName || 'Đối Thủ',
             oppAvatar: data.guestAvatar || '⚔️',
-            oppBadge: data.guestBadge || null
+            oppBadge: data.guestBadge || null,
+            oppDeck: data.guestDeck
           });
           showScreen('duel');
           updateUI();
