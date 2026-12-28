@@ -486,6 +486,12 @@
         <button onclick="openModal('modal-puzzles')" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-bold transition">
           🧠 Giải Thế Cờ (3 Màn)
         </button>
+        <label class="px-3.5 py-2 rounded-xl bg-slate-800 border border-rose-500/40 text-rose-200 text-xs font-bold">
+          🤖 Độ khó AI:
+          <select id="ai-level" onchange="setAiLevel(this.value)" class="bg-slate-950 rounded px-1 py-0.5">
+            <option value="normal">Bình Thường</option><option value="hard">Khó</option><option value="expert">Siêu Khó</option>
+          </select>
+        </label>
         <button onclick="openCasino()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-bold">
           🎰 Sòng Bài May Rủi
         </button>
@@ -2213,7 +2219,7 @@
           grave: []
         },
         opp: {
-          name: onlineOpts ? onlineOpts.oppName : 'Duelist AI',
+          name: onlineOpts ? onlineOpts.oppName : `AI ${AI_NAMES[getAiLevel()]}`,
           avatar: onlineOpts ? onlineOpts.oppAvatar : '🤖',
           badge: onlineOpts ? (onlineOpts.oppBadge || null) : null,
           lp: startLP,
@@ -2697,6 +2703,7 @@
 
     // ==================== GAME FLOW (AI & PUZZLES) ====================
     window.startDuel = function(mode) {
+      queueMicrotask(() => { if (gameState && !gameState.isOnline) gameState.aiLevel = getAiLevel(); });
       setHint('Chọn một lá bài trên tay để Triệu hồi hoặc Úp bài.');
       roomUnsubscribe?.(); roomUnsubscribe = null;
       if (playerProfile.customDeck.length !== 40) {
@@ -3526,126 +3533,207 @@
       }
     };
 
-    function runAITurn() {
-      if (!gameState || gameState.over || gameState.activeSide !== 'opp') return;
+    // ==================== AI 3 CẤP ĐỘ ====================
+    const AI_NAMES = { normal: 'Bình Thường', hard: 'Khó', expert: 'Siêu Khó' };
+    function getAiLevel() {
+      try { const v = localStorage.getItem('aether_ai_level'); return AI_NAMES[v] ? v : 'normal'; } catch (e) { return 'normal'; }
+    }
+    window.setAiLevel = function(v) { try { localStorage.setItem('aether_ai_level', v); } catch (e) {} };
 
-      const spellIdx = gameState.opp.hand.findIndex(c => c.type === 'spell' && c.subType !== 'Phép Nhanh' && (c.id !== 's_lightning_strike' || gameState.me.monsters.some(canBolt)));
-      if (spellIdx !== -1) {
-        const sp = gameState.opp.hand.splice(spellIdx, 1)[0];
-        if (sp.subType === 'Bài Sân Đấu') {
-          gameState.fieldSpell = sp;
-        } else {
-          gameState.opp.grave.push(sp);
-          resolveSpellEffect(sp, 'opp');
-        }
-        playSfx('spell');
-        updateUI();
-        if (gameState.over) return;
-      }
-
-      const emptyST = gameState.opp.st.findIndex(z => z === null);
-      const trapIdx = gameState.opp.hand.findIndex(c => c.type === 'trap' || c.subType === 'Phép Nhanh');
-      if (emptyST !== -1 && trapIdx !== -1) {
-        const tr = gameState.opp.hand.splice(trapIdx, 1)[0];
-        gameState.opp.st[emptyST] = { ...tr, setTurn: gameState.turn };
-      }
-
-      const currentMons = gameState.opp.monsters.filter(Boolean).length;
-      const summonable = gameState.opp.hand
-        .map((c, idx) => ({ c, idx }))
-        .filter(item => item.c.type === 'monster')
-        .filter(item => {
-          const req = item.c.level >= 7 ? 2 : (item.c.level >= 5 ? 1 : 0);
-          return currentMons >= req;
-        })
-        .sort((a, b) => b.c.atk - a.c.atk);
-
-      if (summonable.length > 0 && !gameState.opp.normalSummoned) {
-        const chosen = summonable[0];
-        const req = chosen.c.level >= 7 ? 2 : (chosen.c.level >= 5 ? 1 : 0);
-        for (let t = 0; t < req; t++) {
-          const lIdx = gameState.opp.monsters.findIndex(Boolean);
-          if (lIdx !== -1) destroyMonster('opp', lIdx);
-        }
-        const emptyMon = gameState.opp.monsters.findIndex(z => z === null);
-        if (emptyMon !== -1) {
-          gameState.opp.hand.splice(chosen.idx, 1);
-          gameState.opp.normalSummoned = true;
-          const mObj = {
-            ...chosen.c, pos: 'ATK', canAttack: true, attacksLeft: chosen.c.id === 'm_twin_blade' ? 2 : 1,
-            tempAtk: 0, tempDef: 0, summonTurn: gameState.turn,
-            wakeTurn: chosen.c.id === 'm_ice_dragon_1000' ? gameState.turn + 1 : gameState.turn
-          };
-          gameState.opp.monsters[emptyMon] = mObj;
-          playSfx('summon');
-          showBanner(`🤖 ĐỐI THỦ TRIỆU HỒI ${mObj.name.toUpperCase()}!`, 'red');
-          triggerOnSummonEffect(mObj, 'opp');
-          updateUI();
-        }
-      }
-
+    // Đợi người chơi trả lời cửa sổ bẫy rồi AI mới đi tiếp
+    function aiNext(fn, ms = 800) {
       aiLater(() => {
-        if (!gameState || gameState.over) return;
-        if (gameState.opp.frozenTurns > 0) {
-          gameState.opp.frozenTurns = 0;
-          finishAITurn();
-          return;
-        }
-        gameState.phase = 'BATTLE';
-        updateUI();
-        performNextAIAttack(0);
-      }, 950);
+        if (!document.getElementById('modal-chain').classList.contains('hidden')) aiNext(fn, 300);
+        else fn();
+      }, ms);
     }
 
-    function performNextAIAttack(idx) {
-      if (!gameState || gameState.over) return;
-      if (idx >= 4) {
-        finishAITurn();
-        return;
+    const tributeCost = c => c.level >= 7 ? 2 : (c.level >= 5 ? 1 : 0);
+    const monsOf = side => gameState[side].monsters.filter(Boolean);
+    const atkSum = side => monsOf(side).filter(m => !spellProof(m)).reduce((t, m) => t + getEffectiveAtk(m, side), 0);
+    const strongestFoe = () => Math.max(0, ...monsOf('me').map(m => getEffectiveAtk(m, 'me')));
+
+    function wantsSpell(c, level) {
+      const ai = gameState.opp, me = gameState.me;
+      const free = ai.monsters.includes(null);
+      if (c.id === 's_lightning_strike') return me.monsters.some(m => canBolt(m) && (level !== 'expert' || m.atk >= 1400 || monsOf('opp').length));
+      if (c.id === 's_hypnosis') return free && me.monsters.some(m => m && m.level <= 5);
+      if (c.id === 's_dark_revival') return free && ai.grave.some(g => g.type === 'monster' && g.atk >= (level === 'normal' ? 0 : 1500));
+      if (level === 'normal') return c.subType !== 'Phép Nhanh' || c.id === 's_dice_roll' && monsOf('opp').length > 0;
+      if (c.id === 's_pot_greed') return ai.hand.length <= 6 && ai.deck.length > 3;
+      if (c.id === 's_healing_spring') return ai.lp <= 8800;
+      if (c.id === 's_dark_hole') return atkSum('me') - atkSum('opp') >= 1000;
+      if (c.id === 's_freezing_winter') {
+        const weak = side => monsOf(side).filter(m => m.element !== 'Băng').length;
+        return weak('me') > weak('opp');
       }
-
-      const attacker = gameState.opp.monsters[idx];
-      if (!attacker || attacker.pos !== 'ATK' || !attacker.canAttack || attacker.attacksLeft <= 0 || (attacker.wakeTurn && gameState.turn < attacker.wakeTurn)) {
-        performNextAIAttack(idx + 1);
-        return;
+      if (c.id === 's_dice_roll') return monsOf('opp').length > 0;
+      if (c.id === 's_twin_cyclone') return me.st.some(Boolean);
+      if (c.id === 's_field_lava') {
+        const fire = side => monsOf(side).filter(m => m.element === 'Hỏa').length;
+        return gameState.fieldSpell?.id !== c.id && fire('opp') > fire('me');
       }
+      return false; // bài tăng sức mạnh để dành cho Pha Chiến Đấu
+    }
 
-      const attAtk = getEffectiveAtk(attacker, 'opp');
-      let targetIdx = null;
-      let canAttack = false;
-      const myMons = gameState.me.monsters;
+    function runAITurn() {
+      if (!gameState || gameState.over || gameState.activeSide !== 'opp') return;
+      const level = gameState.aiLevel || 'normal';
+      let spellsLeft = { normal: 1, hard: 2, expert: 9 }[level];
+      const order = ['s_pot_greed', 's_twin_cyclone', 's_dark_hole', 's_lightning_strike', 's_hypnosis', 's_dark_revival'];
 
-      if (!myMons.some(Boolean)) {
-        canAttack = true;
-      } else {
-        let bestTarget = -1, lowestVal = 999999;
-        myMons.forEach((m, i) => {
+      const spellStep = () => {
+        if (gameState.over) return;
+        const rank = c => order.includes(c.id) ? order.indexOf(c.id) : 99;
+        const options = gameState.opp.hand.filter(c => c.type === 'spell' && wantsSpell(c, level));
+        if (level !== 'normal') options.sort((a, b) => rank(a) - rank(b));
+        if (!options.length || spellsLeft-- <= 0) return summonStep();
+        aiCast(options[0], () => aiNext(spellStep));
+      };
+      const summonStep = () => {
+        if (gameState.over) return;
+        aiSummon(level, () => { aiSetTraps(level); updateUI(); aiNext(battleStep, 950); });
+      };
+      const battleStep = () => {
+        if (gameState.over) return;
+        if (gameState.opp.frozenTurns > 0) { gameState.opp.frozenTurns = 0; return finishAITurn(); }
+        gameState.phase = 'BATTLE';
+        if (level === 'expert') {
+          monsOf('opp').forEach(m => {
+            if (m.pos === 'DEF' && m.summonTurn < gameState.turn && (!monsOf('me').length || getEffectiveAtk(m, 'opp') > strongestFoe())) m.pos = 'ATK';
+          });
+        }
+        updateUI();
+        aiAttackStep(level);
+      };
+      spellStep();
+    }
+
+    function aiCast(card, done) {
+      const hand = gameState.opp.hand;
+      hand.splice(hand.indexOf(card), 1);
+      if (card.subType !== 'Bài Sân Đấu') gameState.opp.grave.push(card);
+      showBanner(`🤖 ĐỐI THỦ DÙNG ${card.name.toUpperCase()}!`, 'purple');
+      checkChainWindow('onSpell', { card, owner: 'opp' }, negated => {
+        if (!negated) {
+          if (card.subType === 'Bài Sân Đấu') gameState.fieldSpell = card;
+          else resolveSpellEffect(card, 'opp');
+          playSfx('spell');
+        }
+        updateUI();
+        done();
+      });
+    }
+
+    function aiBoost(card, monster, amount, done) {
+      const ai = gameState.opp;
+      ai.hand.splice(ai.hand.indexOf(card), 1);
+      ai.grave.push(card);
+      showBanner(`🤖 ĐỐI THỦ DÙNG ${card.name.toUpperCase()}!`, 'purple');
+      checkChainWindow('onSpell', { card, owner: 'opp' }, negated => {
+        if (!negated) { monster.tempAtk = (monster.tempAtk || 0) + amount; playSfx('buff'); }
+        updateUI();
+        done();
+      });
+    }
+
+    function aiSummon(level, done) {
+      const ai = gameState.opp;
+      if (ai.normalSummoned) return done();
+      const weakest = () => ai.monsters.map((m, i) => m && { i, v: getEffectiveAtk(m, 'opp') }).filter(Boolean).sort((a, b) => a.v - b.v);
+      const list = ai.hand.filter(c => {
+        if (c.type !== 'monster') return false;
+        const cost = tributeCost(c), mine = weakest();
+        if (mine.length < cost || (!cost && !ai.monsters.includes(null))) return false;
+        // Cấp cao không hiến tế quái mạnh để đổi lấy quái yếu hơn
+        return level === 'normal' || !cost || c.atk > mine[cost - 1].v + 200;
+      });
+      const bonus = c => level === 'expert' && ['m_inferno_dragon', 'm_chaos_emperor', 'm_celestial_archon', 'm_spark_fox', 'm_valkyrie_knight'].includes(c.id) ? 500 : 0;
+      list.sort((a, b) => (b.atk + bonus(b)) - (a.atk + bonus(a)) || tributeCost(a) - tributeCost(b));
+      const card = list[0];
+      if (!card) return done();
+      weakest().slice(0, tributeCost(card)).forEach(t => destroyMonster('opp', t.i));
+      const zoneIdx = ai.monsters.indexOf(null);
+      if (zoneIdx === -1) return done();
+      ai.hand.splice(ai.hand.indexOf(card), 1);
+      ai.normalSummoned = true;
+      const defend = level !== 'normal' && strongestFoe() >= card.atk && card.def > card.atk;
+      const mon = {
+        ...card, pos: defend ? 'DEF' : 'ATK', canAttack: true, attacksLeft: card.id === 'm_twin_blade' ? 2 : 1,
+        tempAtk: 0, tempDef: 0, summonTurn: gameState.turn,
+        wakeTurn: card.id === 'm_ice_dragon_1000' ? gameState.turn + 1 : gameState.turn
+      };
+      ai.monsters[zoneIdx] = mon;
+      playSfx('summon');
+      showBanner(`🤖 ĐỐI THỦ TRIỆU HỒI ${mon.name.toUpperCase()}!`, 'red');
+      updateUI();
+      checkChainWindow('onSummon', { monster: mon, zoneIdx, owner: 'opp' }, negated => {
+        if (!negated && ai.monsters[zoneIdx] === mon) triggerOnSummonEffect(mon, 'opp');
+        updateUI();
+        aiNext(done, 500);
+      });
+    }
+
+    function aiSetTraps(level) {
+      const ai = gameState.opp;
+      const prio = ['t_mirror_force', 't_aether_barrier', 't_trap_hole', 't_royal_decree', 's_quick_shield', 't_scale_power'];
+      const traps = ai.hand.filter(c => c.type === 'trap' || c.id === 's_quick_shield');
+      if (level !== 'normal') traps.sort((a, b) => prio.indexOf(a.id) - prio.indexOf(b.id));
+      for (const t of traps.slice(0, { normal: 1, hard: 2, expert: 4 }[level])) {
+        const slot = ai.st.indexOf(null);
+        if (slot === -1) break;
+        ai.hand.splice(ai.hand.indexOf(t), 1);
+        ai.st[slot] = { ...t, setTurn: gameState.turn };
+      }
+    }
+
+    // Chọn cặp (quái tấn công, mục tiêu) tốt nhất; boost = ATK được cộng thêm
+    function aiBestAttack(level, boost = 0) {
+      let best = null;
+      const foes = gameState.me.monsters;
+      gameState.opp.monsters.forEach((a, i) => {
+        if (!a || a.pos !== 'ATK' || !a.canAttack || a.attacksLeft <= 0 || (a.wakeTurn && gameState.turn < a.wakeTurn)) return;
+        const atk = getEffectiveAtk(a, 'opp') + boost;
+        const consider = (j, score) => { if (!best || score > best.score) best = { i, j, score, a }; };
+        if (!foes.some(Boolean)) return consider(null, (atk >= gameState.me.lp ? 1e6 : 0) + atk);
+        foes.forEach((m, j) => {
           if (!m) return;
-          const val = m.pos === 'ATK' ? getEffectiveAtk(m, 'me') : getEffectiveDef(m);
-          if (attAtk >= val && val < lowestVal) {
-            lowestVal = val;
-            bestTarget = i;
-          }
+          const isAtk = m.pos === 'ATK';
+          const val = isAtk ? getEffectiveAtk(m, 'me') : getEffectiveDef(m);
+          const power = atk + (a.id === 'm_shadow_blade' && isAtk && val > atk ? 300 : 0);
+          if (level === 'normal') { if (power >= val) consider(j, -val); return; }
+          // Khó trở lên: hạ con nguy hiểm nhất mà vẫn thắng được, dùng quái vừa đủ mạnh
+          const trade = level === 'expert' && isAtk && power === val && m.atk >= 2000;
+          if (power <= val && !trade) return;
+          const damage = isAtk && m.id !== 'm_decoy_scarecrow' ? power - val : 0;
+          consider(j, (level === 'expert' && damage >= gameState.me.lp ? 1e6 : 0) + m.atk * 2 + damage - power * 0.1);
         });
-        if (bestTarget !== -1) {
-          targetIdx = bestTarget;
-          canAttack = true;
+      });
+      return best;
+    }
+
+    function aiAttackStep(level) {
+      if (!gameState || gameState.over) return;
+      let pick = aiBestAttack(level);
+      if (level === 'expert') {
+        // Dùng bài tăng ATK nếu nhờ đó hạ được con mạnh hơn hoặc kết liễu
+        const card = gameState.opp.hand.find(c => c.id === 's_aether_burst' || c.id === 's_quick_shield');
+        const amount = card?.id === 's_aether_burst' ? 600 : 500;
+        const boosted = card && aiBestAttack(level, amount);
+        if (boosted && (!pick || boosted.score > pick.score + 1000)) {
+          return aiBoost(card, boosted.a, amount, () => aiNext(() => aiAttackStep(level)));
         }
       }
-
-      if (canAttack) {
-        executeAttack('opp', idx, 'me', targetIdx);
-        aiLater(() => {
-          if (attacker.attacksLeft > 0 && attacker.canAttack) performNextAIAttack(idx);
-          else performNextAIAttack(idx + 1);
-        }, 900);
-      } else {
-        performNextAIAttack(idx + 1);
-      }
+      if (!pick) return finishAITurn();
+      executeAttack('opp', pick.i, 'me', pick.j);
+      aiNext(() => aiAttackStep(level), 900);
     }
 
     function finishAITurn() {
       if (!gameState || gameState.over) return;
+      if (gameState.aiLevel === 'expert') {
+        monsOf('opp').forEach(m => { if (m.pos === 'ATK' && m.def > m.atk && strongestFoe() > getEffectiveAtk(m, 'opp')) m.pos = 'DEF'; });
+      }
       gameState.turn++;
       gameState.activeSide = 'me';
       gameState.phase = 'MAIN';
@@ -4028,6 +4116,7 @@
       openModal('modal-info');
     }
 
+    document.getElementById('ai-level').value = getAiLevel();
     restoreSession();
   </script>
 </body>
