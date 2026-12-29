@@ -483,6 +483,8 @@
         </div>
       </div>
       <div class="flex flex-wrap gap-2.5">
+        <button onclick="openProfile()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-200 text-xs font-bold">👤 Hồ Sơ</button>
+        <button onclick="openCheckin()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs font-bold">📅 Điểm Danh</button>
         <button onclick="openCasino()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-bold">
           🎰 Sòng Bài May Rủi
         </button>
@@ -897,6 +899,36 @@
     </div>
   </div>
 
+  <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-sky-400/70 rounded-2xl max-w-sm w-full max-h-full overflow-y-auto p-5 space-y-3 text-center">
+      <h3 class="font-epic text-xl font-black text-sky-300">👤 HỒ SƠ CÁ NHÂN</h3>
+      <button type="button" onclick="document.getElementById('avatar-file').click()" title="Đổi avatar" class="w-24 h-24 rounded-full bg-slate-950 border-2 border-sky-400 text-5xl overflow-hidden mx-auto block"><span id="profile-avatar" class="block w-full h-full" style="line-height:5.75rem"></span></button>
+      <p id="profile-name" class="font-black text-lg"></p>
+      <div class="grid grid-cols-3 gap-2 text-xs">
+        <div class="bg-slate-950 rounded-xl p-2">Trận online<b id="profile-matches" class="block text-lg text-amber-300"></b></div>
+        <div class="bg-slate-950 rounded-xl p-2">Thắng<b id="profile-wins" class="block text-lg text-emerald-300"></b></div>
+        <div class="bg-slate-950 rounded-xl p-2">Tỉ lệ thắng<b id="profile-rate" class="block text-lg text-sky-300"></b></div>
+      </div>
+      <div class="text-xs text-left space-y-2">
+        <p class="font-bold">🏅 Huy hiệu đang đeo</p>
+        <div id="profile-badge" class="border-2 border-dashed border-slate-600 rounded-xl p-3 text-center"></div>
+        <div id="profile-badge-list" class="flex flex-wrap gap-2"></div>
+        <p class="text-slate-400">🔒 Huy hiệu nhiệm vụ: sẽ có trong bản cập nhật sau.</p>
+      </div>
+      <button onclick="closeModal('modal-profile')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold">Đóng</button>
+    </div>
+  </div>
+
+  <div id="modal-checkin" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-emerald-400/70 rounded-2xl max-w-sm w-full max-h-full overflow-y-auto p-5 space-y-3 text-center">
+      <h3 class="font-epic text-xl font-black text-emerald-300">📅 ĐIỂM DANH 7 NGÀY</h3>
+      <div id="checkin-days" class="grid grid-cols-4 gap-2"></div>
+      <button id="btn-checkin" onclick="claimCheckin()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm disabled:opacity-50"></button>
+      <p class="text-[11px] text-slate-400">Mỗi ngày nhận 1 lần, làm mới lúc 0:00. Hết ngày 7 quay lại ngày 1. Nghỉ một ngày không mất tiến độ.</p>
+      <button onclick="closeModal('modal-checkin')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold">Đóng</button>
+    </div>
+  </div>
+
   <div id="modal-casino" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
     <div class="bg-slate-900 border-2 border-amber-400/70 rounded-2xl max-w-sm w-full p-5 space-y-3 text-center">
       <h3 class="font-epic text-xl font-black text-amber-300">🎰 SÒNG BÀI MAY RỦI</h3>
@@ -1295,6 +1327,10 @@
           ownedBadges: playerProfile.ownedBadges,
           equippedBadge: playerProfile.equippedBadge,
           customDeck: playerProfile.customDeck,
+          onlineMatches: playerProfile.onlineMatches || 0,
+          onlineWins: playerProfile.onlineWins || 0,
+          checkinDay: playerProfile.checkinDay || 0,
+          checkinDate: playerProfile.checkinDate || '',
           updatedAt: Date.now()
         }, { merge: true });
       } catch (e) {
@@ -1335,6 +1371,10 @@
           ownedBadges: [],
           equippedBadge: null,
           customDeck: [...DEFAULT_DECK_40],
+          onlineMatches: 0,
+          onlineWins: 0,
+          checkinDay: 0,
+          checkinDate: '',
           createdAt: Date.now()
         };
 
@@ -1429,6 +1469,10 @@
         xp: data.xp || 0,
         ownedBadges: data.ownedBadges || [],
         equippedBadge: data.equippedBadge || null,
+        onlineMatches: data.onlineMatches || 0,
+        onlineWins: data.onlineWins || 0,
+        checkinDay: data.checkinDay || 0,
+        checkinDate: data.checkinDate || '',
         customDeck: (Array.isArray(data.customDeck) && data.customDeck.length === 40) ? data.customDeck : [...DEFAULT_DECK_40]
       };
     }
@@ -1531,6 +1575,7 @@
         URL.revokeObjectURL(url);
         playerProfile.avatar = c.toDataURL('image/jpeg', 0.85);
         applyProfileUI();
+        renderProfile();
         await saveProfileToCloud();
       };
       img.onerror = () => showInfoModal('Ảnh Lỗi', 'Không đọc được tệp ảnh này.');
@@ -1582,6 +1627,61 @@
       casinoBalance();
       await saving;
       casinoBusy = false;
+    };
+
+    let countedRoom = null;
+
+    // ==================== HỒ SƠ CÁ NHÂN ====================
+    function renderProfile() {
+      const p = playerProfile, matches = p.onlineMatches || 0, wins = p.onlineWins || 0;
+      setAvatar(document.getElementById('profile-avatar'), p.avatar);
+      document.getElementById('profile-name').textContent = `${p.name} • Lv.${p.level}`;
+      document.getElementById('profile-matches').textContent = matches;
+      document.getElementById('profile-wins').textContent = wins;
+      document.getElementById('profile-rate').textContent = matches ? `${Math.round(wins / matches * 100)}%` : '—';
+      document.getElementById('profile-badge').innerHTML = getBadgeHtml(p.equippedBadge) || '<span class="text-slate-500">Ô trống</span>';
+      document.getElementById('profile-badge-list').innerHTML = SHOP_BADGES.filter(b => p.ownedBadges.includes(b.id)).map(b =>
+        `<button onclick="pickProfileBadge('${b.id}')" class="rounded ${p.equippedBadge === b.id ? 'ring-2 ring-white' : ''}">${getBadgeHtml(b.id)}</button>`
+      ).join('') || '<span class="text-slate-500">Bạn chưa có huy hiệu. Mua trong Shop.</span>';
+    }
+    window.openProfile = function() { renderProfile(); openModal('modal-profile'); };
+    // Bấm huy hiệu đang đeo để gỡ
+    window.pickProfileBadge = async function(id) {
+      const saving = playerProfile.equippedBadge === id ? unequipBadge() : equipBadge(id);
+      renderProfile();
+      await saving;
+    };
+
+    // ==================== ĐIỂM DANH ====================
+    const checkinReward = day => 100 + 200 * (day - 1);
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function renderCheckin() {
+      const claimed = playerProfile.checkinDay || 0;
+      const can = todayKey() > (playerProfile.checkinDate || '');
+      const next = (claimed % 7) + 1;
+      const done = can && claimed >= 7 ? 0 : claimed;
+      document.getElementById('checkin-days').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(d =>
+        `<div class="rounded-xl border p-2 text-[11px] ${d <= done ? 'bg-emerald-900 border-emerald-400' : (can && d === next ? 'border-amber-300 bg-amber-500/20' : 'border-slate-700 bg-slate-950')}">Ngày ${d}<b class="block text-amber-300">${d <= done ? '✓' : ''} ${checkinReward(d)}🪙</b></div>`
+      ).join('');
+      const btn = document.getElementById('btn-checkin');
+      btn.disabled = !can;
+      btn.textContent = can ? `Nhận ${checkinReward(next)} Vàng` : 'Đã điểm danh hôm nay';
+    }
+    window.openCheckin = function() { renderCheckin(); openModal('modal-checkin'); };
+    window.claimCheckin = async function() {
+      const today = todayKey();
+      if (!currentAccountKey || !(today > (playerProfile.checkinDate || ''))) return renderCheckin();
+      const day = ((playerProfile.checkinDay || 0) % 7) + 1;
+      playerProfile.checkinDay = day;
+      playerProfile.checkinDate = today;
+      playerProfile.gold += checkinReward(day);
+      playSfx('coin');
+      applyProfileUI();
+      renderCheckin();
+      await saveProfileToCloud();
     };
 
     function getBadgeHtml(badgeId) {
@@ -1996,11 +2096,6 @@
     function aiDeck(level, playerIds) {
       if (level === 'expert') {
         const deck = build40CardDeck(counterDeck(playerIds));
-        // Xếp bài mở đầu đẹp (rút từ cuối mảng)
-        for (const id of ['s_pot_greed', 't_mirror_force', 's_lightning_strike', 'm_shadow_blade', 'm_demon_hound']) {
-          const i = deck.findIndex(c => c.id === id);
-          if (i !== -1) deck.push(...deck.splice(i, 1));
-        }
         return deck;
       }
       if (level === 'hard') return build40CardDeck(fillDeck(three(HARD_DECKS[Math.floor(Math.random() * HARD_DECKS.length)])));
@@ -3732,6 +3827,11 @@
       const modal = document.getElementById('modal-endgame');
       if (!modal.classList.contains('hidden')) return;
 
+      if (gameState?.isOnline && countedRoom !== currentRoomId) {
+        countedRoom = currentRoomId;
+        playerProfile.onlineMatches = (playerProfile.onlineMatches || 0) + 1;
+        if (didWin) playerProfile.onlineWins = (playerProfile.onlineWins || 0) + 1;
+      }
       const rewards = await grantMatchRewards(didWin);
 
       document.getElementById('endgame-icon').textContent = didWin ? '🏆' : '💀';
