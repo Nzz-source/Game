@@ -401,7 +401,7 @@
       </div>
 
       <!-- Mode 2: Standard AI Duel -->
-      <div onclick="startDuel('standard')" class="group cursor-pointer rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-amber-500/35 hover:border-amber-400 p-4 shadow-xl transition-all hover:-translate-y-1 flex flex-col justify-between">
+      <div onclick="pickDifficulty('standard')" class="group cursor-pointer rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-amber-500/35 hover:border-amber-400 p-4 shadow-xl transition-all hover:-translate-y-1 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-2">
             <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase">1v1 AI</span>
@@ -455,7 +455,7 @@
       </div>
 
       <!-- Mode 5: Rule Shift -->
-      <div onclick="startDuel('ruleshift')" class="group cursor-pointer rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-purple-500/35 hover:border-purple-400 p-4 shadow-xl transition-all hover:-translate-y-1 flex flex-col justify-between">
+      <div onclick="pickRule()" class="group cursor-pointer rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-purple-500/35 hover:border-purple-400 p-4 shadow-xl transition-all hover:-translate-y-1 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-2">
             <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[10px] font-bold uppercase">Biến Tấu</span>
@@ -463,7 +463,7 @@
           </div>
           <h3 class="font-epic text-base font-bold text-white mb-1 group-hover:text-purple-300">Luật Biến Dị</h3>
           <p class="text-slate-400 text-xs leading-relaxed">
-            Bốc ngẫu nhiên 1 Luật Môi Trường đặc biệt làm thay đổi cục diện toàn ván.
+            Chọn 1 trong 5 chế độ làm thay đổi cục diện toàn ván.
           </p>
         </div>
         <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-[11px] text-purple-400 font-semibold">
@@ -479,24 +479,12 @@
         <span class="text-2xl">🧩</span>
         <div>
           <h4 class="font-bold text-sm text-white">Chế Độ Ngoài Lề & Kho Thẻ Bài</h4>
-          <p class="text-xs text-slate-400">Giải thế cờ chiến thuật 1 lượt, Đấu trí úp bài nhanh hoặc xem toàn bộ 44 lá bài.</p>
+          <p class="text-xs text-slate-400">Thử vận may hoặc xem toàn bộ lá bài.</p>
         </div>
       </div>
       <div class="flex flex-wrap gap-2.5">
-        <button onclick="openModal('modal-puzzles')" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-bold transition">
-          🧠 Giải Thế Cờ (3 Màn)
-        </button>
-        <label class="px-3.5 py-2 rounded-xl bg-slate-800 border border-rose-500/40 text-rose-200 text-xs font-bold">
-          🤖 Độ khó AI:
-          <select id="ai-level" onchange="setAiLevel(this.value)" class="bg-slate-950 rounded px-1 py-0.5">
-            <option value="normal">Bình Thường</option><option value="hard">Khó</option><option value="expert">Siêu Khó</option>
-          </select>
-        </label>
         <button onclick="openCasino()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-bold">
           🎰 Sòng Bài May Rủi
-        </button>
-        <button onclick="openStatClash()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-bold transition">
-          🎭 Đấu Trí Úp Bài
         </button>
         <button onclick="openGallery()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold transition">
           📚 Thư Viện (44 Lá)
@@ -586,7 +574,7 @@
             <label class="block text-xs font-bold text-slate-300 mb-1">Thể Thức Thi Đấu</label>
             <select id="create-room-mode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-amber-300">
               <option value="standard">⚔️ Đấu Chuẩn (10.000 LP • Bộ 40 Lá • 40s/Lượt)</option>
-              <option value="ruleshift">🎲 Đấu Luật Biến Dị Ngẫu Nhiên</option>
+              <option value="ruleshift:toll">🩸 Triệu hồi mất 500 LP</option><option value="ruleshift:swap3">🔄 Đổi bài, rút 3</option><option value="ruleshift:reverse">🙃 Đảo ATK/DEF</option><option value="ruleshift:random">🎴 Bộ bài ngẫu nhiên</option><option value="ruleshift:chaos">🎲 Hỗn mang mỗi lượt</option>
             </select>
           </div>
           <button onclick="createOnlineRoom()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg transition">
@@ -701,10 +689,10 @@
     <!-- PLAYMAT AREA -->
     <div class="flex-1 flex flex-col justify-center gap-1.5 bg-slate-950/65 border border-slate-800/90 rounded-2xl p-2 sm:p-3 shadow-inner relative">
       <!-- Opponent Spell/Trap Row (4 zones) -->
-      <div class="grid grid-cols-4 gap-2 max-w-2xl mx-auto w-full" id="opp-st-zones"></div>
+      <div class="grid grid-cols-5 gap-2 max-w-2xl mx-auto w-full" id="opp-st-zones"></div>
 
       <!-- Opponent Monster Row (4 zones) -->
-      <div class="grid grid-cols-4 gap-2 max-w-2xl mx-auto w-full" id="opp-monster-zones"></div>
+      <div class="grid grid-cols-5 gap-2 max-w-2xl mx-auto w-full" id="opp-monster-zones"></div>
 
       <!-- Center Divider & Phase Controls -->
       <div class="my-0.5 flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-slate-900/95 border border-slate-800">
@@ -722,10 +710,10 @@
       </div>
 
       <!-- Player Monster Row (4 zones) -->
-      <div class="grid grid-cols-4 gap-2 max-w-2xl mx-auto w-full" id="my-monster-zones"></div>
+      <div class="grid grid-cols-5 gap-2 max-w-2xl mx-auto w-full" id="my-monster-zones"></div>
 
       <!-- Player Spell/Trap Row (4 zones) -->
-      <div class="grid grid-cols-4 gap-2 max-w-2xl mx-auto w-full" id="my-st-zones"></div>
+      <div class="grid grid-cols-5 gap-2 max-w-2xl mx-auto w-full" id="my-st-zones"></div>
     </div>
 
     <!-- Bottom Status Bar & Player Hand -->
@@ -782,44 +770,6 @@
   </section>
 
   <!-- ==================== SCREEN 5: MINIGAME - BLIND STAT CLASH ==================== -->
-  <section id="screen-clash" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 py-8 flex flex-col justify-center">
-    <div class="bg-slate-900/90 border border-rose-500/40 rounded-3xl p-6 shadow-2xl space-y-6">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[11px] font-bold">MINIGAME NGOÀI LỀ</span>
-          <h2 class="font-epic text-2xl font-bold text-white mt-1">Đấu Trí Úp Bài (Blind Stat Clash)</h2>
-        </div>
-        <button onclick="showScreen('menu')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">Thoát</button>
-      </div>
-      <p class="text-xs text-slate-300">
-        Mỗi bên có 3 quái vật úp mặt. Hệ thống công bố tiêu chí so sánh của hiệp (<b>ATK</b>, <b>DEF</b> hoặc <b>Cấp Sao</b>). Hãy đoán tâm lý đối thủ và chọn 1 lá để lật!
-      </p>
-
-      <div class="flex items-center justify-around bg-slate-950 p-4 rounded-2xl border border-slate-800">
-        <div class="text-center">
-          <div class="text-xs text-slate-400">Điểm Của Bạn</div>
-          <div id="clash-my-score" class="text-3xl font-black text-amber-400">0</div>
-        </div>
-        <div class="text-center">
-          <div id="clash-round-label" class="text-xs font-bold text-rose-300 uppercase">Hiệp 1 / 3</div>
-          <div id="clash-criterion" class="mt-1 px-4 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-200 font-extrabold text-sm">
-            Tiêu chí: TẤN CÔNG (ATK)
-          </div>
-        </div>
-        <div class="text-center">
-          <div class="text-xs text-slate-400">Điểm Đối Thủ</div>
-          <div id="clash-opp-score" class="text-3xl font-black text-rose-400">0</div>
-        </div>
-      </div>
-
-      <div id="clash-result-banner" class="hidden p-3 rounded-xl bg-amber-500/20 border border-amber-400/50 text-center text-sm font-bold text-amber-200"></div>
-
-      <div>
-        <div class="text-xs font-bold text-slate-400 mb-2">Chọn 1 quái vật của bạn để xuất trận:</div>
-        <div id="clash-hand" class="grid grid-cols-3 gap-3"></div>
-      </div>
-    </div>
-  </section>
 
   <!-- ==================== MODAL: BADGE SHOP ==================== -->
   <div id="modal-shop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -920,29 +870,7 @@
   </div>
 
   <!-- ==================== MODAL: PUZZLE SELECTOR ==================== -->
-  <div id="modal-puzzles" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="font-epic text-xl font-bold text-cyan-300">🧠 Thử Thách Giải Thế Cờ</h3>
-        <button onclick="closeModal('modal-puzzles')" class="text-slate-400 hover:text-white font-bold">✕</button>
-      </div>
-      <p class="text-xs text-slate-300">Chiến thắng ngay trong <strong>1 lượt duy nhất</strong> bằng cách tận dụng tối ưu hiệu ứng thẻ bài!</p>
-      <div class="space-y-2.5">
-        <button onclick="startPuzzle(0)" class="w-full text-left p-3.5 rounded-xl bg-slate-950 hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-400 transition">
-          <div class="font-bold text-sm text-cyan-300">Màn 1: Phá Vỡ Bức Tường Thép</div>
-          <div class="text-xs text-slate-400 mt-0.5">Đối thủ có Hộ Vệ Thép (DEF 2400) và 1.500 LP. Hãy tìm cách xuyên thủng!</div>
-        </button>
-        <button onclick="startPuzzle(1)" class="w-full text-left p-3.5 rounded-xl bg-slate-950 hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-400 transition">
-          <div class="font-bold text-sm text-cyan-300">Màn 2: Hiến Tế Rồng Lửa</div>
-          <div class="text-xs text-slate-400 mt-0.5">Bạn chỉ còn 400 LP, đối thủ còn 2.600 LP. Dùng thuật hiến tế để kết liễu!</div>
-        </button>
-        <button onclick="startPuzzle(2)" class="w-full text-left p-3.5 rounded-xl bg-slate-950 hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-400 transition">
-          <div class="font-bold text-sm text-cyan-300">Màn 3: Cơn Thịnh Nộ Song Kiếm</div>
-          <div class="text-xs text-slate-400 mt-0.5">Tận dụng Song Đao và bài Phép để dứt điểm 3.100 LP!</div>
-        </button>
-      </div>
-    </div>
-  </div>
+  
 
   <!-- ==================== MODAL: VICTORY / DEFEAT / LEVEL UP ==================== -->
   <div id="modal-endgame" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
@@ -2009,13 +1937,87 @@
     ];
 
     const RULE_SHIFTS = [
-      { name: 'Bão Lửa Bất Tận', desc: 'Tất cả quái vật trên sân tăng +400 ATK, nhưng mất 200 DEF.' },
-      { name: 'Luật Tốc Chiến', desc: 'Mỗi bên khởi đầu chỉ với 6.000 LP! Trận đấu diễn ra cực nhanh.' },
-      { name: 'Thánh Địa Hòa Bình', desc: 'Cả hai người chơi hồi 400 LP vào đầu mỗi lượt của mình.' },
-      { name: 'Lời Nguyền Hắc Ám', desc: 'Mỗi lần triệu hồi quái vật, chủ sở hữu chịu 300 sát thương.' },
-      { name: 'Mưa Lá Bài', desc: 'Đầu mỗi lượt được rút thêm 1 lá.' },
-      { name: 'Khát Máu', desc: 'Mọi sát thương lên LP tăng 50%.' }
+      { id: 'toll', name: 'Máu Triệu Hồi', desc: 'Mỗi lần triệu hồi quái thú, chủ sở hữu mất 500 LP.' },
+      { id: 'swap3', name: 'Đổi Bài Liên Hoàn', desc: 'Mỗi lượt rút 3 lá; cứ 2 lượt hai bên đổi bài trên tay cho nhau.' },
+      { id: 'reverse', name: 'Đảo Ngược', desc: 'ATK và DEF của mọi quái thú đổi chỗ cho nhau.' },
+      { id: 'random', name: 'Bộ Bài Ngẫu Nhiên', desc: 'Cả hai dùng bộ bài 40 lá trộn ngẫu nhiên.' },
+      { id: 'chaos', name: 'Hỗn Mang', desc: 'Mỗi lượt đổi sang 1 chế độ khác trong 4 chế độ trên.' }
     ];
+    const isRule = (id, state = gameState) => state?.ruleShift?.id === id;
+
+    function rollChaos(state) {
+      const pool = RULE_SHIFTS.slice(0, 4).filter(r => r.id !== state.ruleShift.id);
+      const r = pool[Math.floor(Math.random() * pool.length)];
+      state.ruleShift = { ...r, chaos: true, name: `Hỗn Mang: ${r.name}`, desc: r.id === 'random' ? 'Bài trên tay người đến lượt được thay ngẫu nhiên.' : r.desc };
+    }
+
+    function randomDeckIds() {
+      const pool = CARD_DB.flatMap(c => [c.id, c.id, c.id]);
+      return Array.from({ length: 40 }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+
+    // Bộ bài của AI theo cấp độ
+    function fillDeck(groups) {
+      const count = {}, ids = [];
+      for (const [id, n] of groups) {
+        for (let i = 0; i < n && ids.length < 40 && (count[id] || 0) < 3; i++) { ids.push(id); count[id] = (count[id] || 0) + 1; }
+      }
+      for (const id of DEFAULT_DECK_40) if (ids.length < 40) ids.push(id);
+      return ids;
+    }
+    const three = list => list.split(' ').map(id => [id, 3]);
+    const HARD_DECKS = [
+      // Tấn công nhanh
+      'm_demon_hound m_shadow_blade m_mech_striker m_twin_blade m_spark_fox m_aether_mage s_aether_burst s_lightning_strike s_pot_greed s_quick_shield t_mirror_force t_aether_barrier m_inferno_dragon s_field_lava',
+      // Khống chế
+      's_lightning_strike s_dark_hole s_hypnosis t_mirror_force t_trap_hole t_royal_decree t_aether_barrier m_iron_guardian m_crystal_fairy m_necro_priest s_pot_greed m_inferno_dragon m_abyss_leviathan m_paladin_light',
+      // Quái lớn
+      'm_crystal_fairy m_iron_guardian m_mech_striker m_valkyrie_knight m_inferno_dragon m_paladin_light m_cyber_overlord m_chaos_emperor s_dark_revival s_lightning_strike s_pot_greed s_healing_spring t_mirror_force m_spark_fox'
+    ];
+
+    // Siêu Khó: đọc bộ bài người chơi để chọn bài khắc chế
+    function counterDeck(playerIds) {
+      const cards = playerIds.map(cloneCard);
+      const num = f => cards.filter(f).length;
+      const counters = [
+        [num(c => c.type === 'trap'), 'm_wind_falcon m_chaos_emperor s_twin_cyclone'],
+        [num(c => c.type === 'spell'), 't_royal_decree'],
+        [num(c => c.type === 'monster' && c.atk >= 1500), 't_trap_hole t_mirror_force'],
+        [num(c => c.type === 'monster' && c.level <= 5), 's_hypnosis s_dark_hole']
+      ].sort((a, b) => b[0] - a[0]);
+      return fillDeck([
+        ...three('m_demon_hound m_shadow_blade s_lightning_strike s_pot_greed t_mirror_force'),
+        ['m_mech_striker', 2], ['m_iron_guardian', 2], ['m_inferno_dragon', 2], ['m_paladin_light', 2], ['m_valkyrie_knight', 2],
+        ...counters.slice(0, 3).flatMap(([, ids]) => three(ids)),
+        ...three('t_aether_barrier m_spark_fox m_abyss_leviathan m_aether_mage')
+      ]);
+    }
+
+    function aiDeck(level, playerIds) {
+      if (level === 'expert') {
+        const deck = build40CardDeck(counterDeck(playerIds));
+        // Xếp bài mở đầu đẹp (rút từ cuối mảng)
+        for (const id of ['s_pot_greed', 't_mirror_force', 's_lightning_strike', 'm_shadow_blade', 'm_demon_hound']) {
+          const i = deck.findIndex(c => c.id === id);
+          if (i !== -1) deck.push(...deck.splice(i, 1));
+        }
+        return deck;
+      }
+      if (level === 'hard') return build40CardDeck(fillDeck(three(HARD_DECKS[Math.floor(Math.random() * HARD_DECKS.length)])));
+      return build40CardDeck(DEFAULT_DECK_40);
+    }
+
+    function openPicker(title, items) {
+      showInfoModal(title, '', items.map(([label, js]) => `<button onclick="${js}" class="w-full px-3.5 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white text-sm font-bold text-left">${label}</button>`).join('') +
+        `<button onclick="closeModal('modal-info')" class="w-full px-3.5 py-2 rounded-xl text-slate-400 text-xs">Hủy</button>`);
+    }
+    window.pickRule = function() {
+      openPicker('Chọn Chế Độ Biến Dị', RULE_SHIFTS.map(r => [`${r.name}<br><span class="text-xs font-normal text-slate-400">${r.desc}</span>`, `pickDifficulty('ruleshift:${r.id}')`]));
+    };
+    window.pickDifficulty = function(mode) {
+      openPicker('Chọn Độ Khó AI', [['🙂 Bình Thường • bộ bài mặc định', 'normal'], ['😤 Khó • AI tự chọn bộ bài mỗi trận', 'hard'], ['👹 Siêu Khó • AI biết và khắc chế bài của bạn', 'expert']]
+        .map(([label, v]) => [label, `closeModal('modal-info'); setAiLevel('${v}'); startDuel('${mode}')`]));
+    };
 
     // ==================== DECK BUILDER (40 CARDS) ====================
     let editingDeck = [...DEFAULT_DECK_40];
@@ -2187,13 +2189,16 @@
     }
 
     function createInitialState(mode, onlineOpts = null) {
-      const ruleShift = mode === 'ruleshift'
-        ? (onlineOpts?.ruleShift || RULE_SHIFTS[Math.floor(Math.random() * RULE_SHIFTS.length)])
+      const ruleShift = mode.startsWith('ruleshift')
+        ? { ...(RULE_SHIFTS.find(r => r.id === mode.split(':')[1]) || RULE_SHIFTS[4]) }
         : null;
-      const startLP = (ruleShift && ruleShift.name === 'Luật Tốc Chiến') ? 6000 : 10000;
+      const startLP = 10000;
+      const random = ruleShift?.id === 'random';
 
-      const myDeck = build40CardDeck(playerProfile.customDeck);
-      const oppDeck = build40CardDeck(onlineOpts?.oppDeck);
+      const myDeck = build40CardDeck(random ? randomDeckIds() : playerProfile.customDeck);
+      const oppDeck = random ? build40CardDeck(randomDeckIds())
+        : onlineOpts ? build40CardDeck(onlineOpts.oppDeck)
+        : aiDeck(getAiLevel(), playerProfile.customDeck);
 
       const state = {
         mode,
@@ -2214,8 +2219,8 @@
           frozenTurns: 0,
           deck: myDeck,
           hand: [],
-          monsters: [null, null, null, null],
-          st: [null, null, null, null],
+          monsters: [null, null, null, null, null],
+          st: [null, null, null, null, null],
           grave: []
         },
         opp: {
@@ -2227,8 +2232,8 @@
           frozenTurns: 0,
           deck: oppDeck,
           hand: [],
-          monsters: [null, null, null, null],
-          st: [null, null, null, null],
+          monsters: [null, null, null, null, null],
+          st: [null, null, null, null, null],
           grave: []
         }
       };
@@ -2237,6 +2242,7 @@
         drawCard(state, 'me', false, false);
         drawCard(state, 'opp', false, false);
       }
+      if (ruleShift?.id === 'chaos') rollChaos(state);
       return state;
     }
 
@@ -2337,6 +2343,9 @@
     // ==================== CORE MECHANICS ====================
     function drawCard(state, side, withSound = true, animateDraw = true) {
       const p = state[side];
+      if (!p.deck.length && p.grave.length && (state.ruleShift?.id === 'swap3' || state.ruleShift?.chaos)) {
+        p.deck = p.grave.splice(0).map(c => cloneCard(c.id)).sort(() => Math.random() - 0.5);
+      }
       if (p.deck.length === 0) {
         endGame(side === 'me' ? 'opp' : 'me', `${side === 'me' ? 'Bạn' : p.name} đã cạn kiệt bộ bài 40 lá!`);
         return null;
@@ -2354,10 +2363,9 @@
 
     function getEffectiveAtk(monster, side) {
       if (!monster) return 0;
-      let atk = monster.atk + (monster.tempAtk || 0);
+      let atk = (isRule('reverse') ? monster.def : monster.atk) + (monster.tempAtk || 0);
       if (!gameState) return Math.max(0, atk);
       if (gameState.fieldSpell && gameState.fieldSpell.id === 's_field_lava' && monster.element === 'Hỏa') atk += 400;
-      if (gameState.ruleShift && gameState.ruleShift.name === 'Bão Lửa Bất Tận') atk += 400;
 
       // Vị Vua Bất Tử: +200 ATK for each Đầy Tớ Nhà Vua on the owner's field
       if (monster.id === 'm_immortal_king') {
@@ -2369,15 +2377,13 @@
 
     function getEffectiveDef(monster) {
       if (!monster) return 0;
-      let def = monster.def + (monster.tempDef || 0);
+      let def = (isRule('reverse') ? monster.atk : monster.def) + (monster.tempDef || 0);
       if (!gameState) return Math.max(0, def);
-      if (gameState.ruleShift && gameState.ruleShift.name === 'Bão Lửa Bất Tận') def -= 200;
       return Math.max(0, def);
     }
 
     function dealDamage(side, amount) {
       if (amount <= 0 || gameState.over) return;
-      if (gameState.ruleShift?.name === 'Khát Máu') amount = Math.round(amount * 1.5);
       gameState[side].lp = Math.max(0, gameState[side].lp - amount);
       playSfx('damage');
       showFloatingDamage(side, amount, false);
@@ -2576,7 +2582,7 @@
                   ${getBadgeHtml(r.hostBadge)}
                   <span class="font-mono text-amber-300">[${r.code}]</span>
                 </div>
-                <div class="text-[10px] text-slate-400">${r.mode === 'ruleshift' ? '🎲 Luật Biến Dị' : '⚔️ Đấu Chuẩn (40 Lá)'}</div>
+                <div class="text-[10px] text-slate-400">${String(r.mode).startsWith('ruleshift') ? '🎲 Luật Biến Dị' : '⚔️ Đấu Chuẩn (40 Lá)'}</div>
               </div>
             </div>
             <button onclick="joinOnlineRoom('${r.code}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">
@@ -2719,47 +2725,9 @@
       showBanner('⚔️ BẮT ĐẦU TRẬN ĐẤU!', 'gold');
     };
 
-    window.startPuzzle = function(idx) {
-      roomUnsubscribe?.(); roomUnsubscribe = null;
-      closeModal('modal-puzzles');
-      currentMode = 'puzzle';
-      currentPuzzleIdx = idx;
-
-      const base = createInitialState('standard');
-      base.me.hand = [];
-      base.opp.hand = [];
-      base.opp.name = `Thế Cờ #${idx + 1}`;
-      base.opp.avatar = '🧩';
-      base.turn = 2; // lượt 1 cấm tấn công
-
-      if (idx === 0) {
-        base.me.lp = 1200;
-        base.opp.lp = 1500;
-        base.opp.monsters[1] = { ...cloneCard('m_twin_blade'), pos: 'DEF' };
-        base.me.hand = [cloneCard('m_shadow_blade'), cloneCard('s_lightning_strike')];
-      } else if (idx === 1) {
-        base.me.lp = 400;
-        base.opp.lp = 2600;
-        base.me.monsters[0] = { ...cloneCard('m_spark_fox'), pos: 'ATK', canAttack: true, attacksLeft: 1 };
-        base.me.hand = [cloneCard('m_inferno_dragon'), cloneCard('s_aether_burst')];
-      } else {
-        base.me.lp = 1800;
-        base.opp.lp = 3100;
-        base.me.monsters[1] = { ...cloneCard('m_twin_blade'), pos: 'ATK', canAttack: true, attacksLeft: 2 };
-        base.me.hand = [cloneCard('s_aether_burst'), cloneCard('s_quick_shield')];
-      }
-
-      gameState = base;
-      showScreen('duel');
-      updateUI();
-      startTurnTimer();
-      showBanner(`🧩 THẾ CỜ #${idx + 1}: THẮNG TRONG 1 LƯỢT!`, 'cyan');
-    };
-
     window.restartCurrentMode = function() {
       closeModal('modal-endgame');
-      if (currentMode === 'puzzle') startPuzzle(currentPuzzleIdx);
-      else if (gameState && gameState.isOnline) openOnlineLobby();
+      if (gameState && gameState.isOnline) openOnlineLobby();
       else startDuel(currentMode);
     };
 
@@ -2883,7 +2851,7 @@
         }
 
         const emptyZone = gameState.me.monsters.findIndex(z => z === null);
-        if (emptyZone === -1) { setHint('Sân quái vật đã đầy (tối đa 4 ô)!'); return; }
+        if (emptyZone === -1) { setHint('Sân quái vật đã đầy (tối đa 5 ô)!'); return; }
 
         gameState.me.hand.splice(handIdx, 1);
         if (!canFreeMech) gameState.me.normalSummoned = true;
@@ -2901,9 +2869,7 @@
         gameState.me.monsters[emptyZone] = summoned;
         playSfx('summon');
 
-        if (gameState.ruleShift && gameState.ruleShift.name === 'Lời Nguyền Hắc Ám') {
-          dealDamage('me', 300);
-        }
+        if (isRule('toll')) dealDamage('me', 500);
 
         showBanner(`⚡ TRIỆU HỒI ${summoned.name.toUpperCase()}!`, 'gold');
 
@@ -2939,7 +2905,7 @@
         });
       } else if (mode === 'SET') {
         const emptyST = gameState.me.st.findIndex(z => z === null);
-        if (emptyST === -1) { setHint('Hàng Phép/Bẫy đã đầy (tối đa 4 ô)!'); return; }
+        if (emptyST === -1) { setHint('Hàng Phép/Bẫy đã đầy (tối đa 5 ô)!'); return; }
         gameState.me.hand.splice(handIdx, 1);
         gameState.me.st[emptyST] = { ...card, setTurn: gameState.turn };
         playSfx('draw');
@@ -2985,7 +2951,7 @@
         btn.innerHTML = `
           <div class="font-bold text-xs text-amber-300 truncate">${c.name}</div>
           <div class="h-12 rounded overflow-hidden border border-slate-800">${c.art}</div>
-          <div class="text-[10px] text-slate-400">${c.type === 'monster' ? `ATK ${c.atk} / DEF ${c.def}` : c.subType}</div>
+          <div class="text-[10px] text-slate-400">${c.type === 'monster' ? `ATK ${shown(c).atk} / DEF ${shown(c).def}` : c.subType}</div>
         `;
         btn.onclick = () => {
           closeExchangeModal();
@@ -3139,7 +3105,7 @@
       } else if (card.id === 's_healing_spring') {
         healLP(owner, 1200);
       } else if (card.id === 's_dark_hole') {
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 5; i++) {
           if (gameState.me.monsters[i] && !spellProof(gameState.me.monsters[i])) destroyMonster('me', i);
           if (gameState.opp.monsters[i] && !spellProof(gameState.opp.monsters[i])) destroyMonster('opp', i);
         }
@@ -3156,6 +3122,7 @@
               ...revived, pos: 'ATK', canAttack: true, attacksLeft: revived.id === 'm_twin_blade' ? 2 : 1, tempAtk: 0, tempDef: 0
             };
             playSfx('summon');
+            if (isRule('toll')) dealDamage(owner, 500);
           }
         }
       } else if (card.id === 's_quick_shield') {
@@ -3193,7 +3160,7 @@
             if (enemyMons > 2 && myMons === 1) validCards.push({ card: c, idx });
           }
         } else if (triggerType === 'onSummon') {
-          if (c.id === 't_trap_hole' && context.monster.atk >= 1500) validCards.push({ card: c, idx });
+          if (c.id === 't_trap_hole' && getEffectiveAtk(context.monster, context.owner) >= 1500) validCards.push({ card: c, idx });
           if (c.id === 't_scale_power') {
             const enemyMons = gameState[context.owner].monsters.filter(Boolean).length;
             const myMons = gameState[responder].monsters.filter(Boolean).length;
@@ -3436,24 +3403,10 @@
     }
 
     // ==================== TURN MANAGEMENT & AI ====================
-    // Mỗi 3 lượt: đổi luật và tung một biến cố ngẫu nhiên
-    function chaosEvent() {
-      const pool = RULE_SHIFTS.filter(r => r.name !== 'Luật Tốc Chiến' && r.name !== gameState.ruleShift.name);
-      gameState.ruleShift = pool[Math.floor(Math.random() * pool.length)];
-      const events = [
-        ['🌠 Thiên thạch: cả hai mất 800 LP', () => { dealDamage('opp', 800); dealDamage('me', 800); }],
-        ['💖 Cứu viện: bên ít LP hơn hồi 1500 LP', () => healLP(gameState.me.lp <= gameState.opp.lp ? 'me' : 'opp', 1500)],
-        ['🎁 Quà trời: cả hai rút 2 lá', () => ['me', 'opp'].forEach(p => { drawCard(gameState, p, false); drawCard(gameState, p, false); })],
-        ['🌀 Đảo lộn: hai bên đổi bài trên tay', () => { [gameState.me.hand, gameState.opp.hand] = [gameState.opp.hand, gameState.me.hand]; }],
-        ['⚡ Sét đánh: quái ATK cao nhất sân bị phá hủy', () => {
-          let best = null;
-          ['me', 'opp'].forEach(p => gameState[p].monsters.forEach((m, i) => { if (m && (!best || m.atk > best.atk)) best = { p, i, atk: m.atk }; }));
-          if (best) destroyMonster(best.p, best.i);
-        }]
-      ];
-      const [label, run] = events[Math.floor(Math.random() * events.length)];
-      showBanner(`${label} • Luật mới: ${gameState.ruleShift.name}`, 'purple');
-      run();
+    // Chỉ số hiển thị trong trận (đảo lại khi luật Đảo Ngược đang bật)
+    function shown(c) {
+      const flip = isRule('reverse') && !document.getElementById('screen-duel').classList.contains('hidden');
+      return flip ? { atk: c.def, def: c.atk } : c;
     }
 
     function processStartOfTurnEffects(side) {
@@ -3487,19 +3440,27 @@
                 summonTurn: gameState.turn
               };
               showBanner('👑 VỊ VUA BẤT TỬ TRIỆU HỒI ĐẦY TỚ NHÀ VUA!', 'purple');
+              if (isRule('toll')) dealDamage(side, 500);
             }
           }
         }
       });
 
-      if (gameState.ruleShift && !gameState.isOnline && gameState.turn % 3 === 0) chaosEvent();
-      if (gameState.over) return;
-      drawCard(gameState, side, true);
-      if (gameState.ruleShift?.name === 'Mưa Lá Bài') drawCard(gameState, side, false);
-
-      if (gameState.ruleShift && gameState.ruleShift.name === 'Thánh Địa Hòa Bình') {
-        healLP(side, 400);
+      if (gameState.ruleShift?.chaos) {
+        rollChaos(gameState);
+        showBanner(`🎲 ${gameState.ruleShift.name}`, 'purple');
+        if (isRule('random')) {
+          const hand = gameState[side].hand;
+          gameState[side].hand = randomDeckIds().slice(0, hand.length).map(cloneCard);
+        }
       }
+      if (isRule('swap3') && (gameState.ruleShift.chaos || gameState.turn % 2 === 1)) {
+        [gameState.me.hand, gameState.opp.hand] = [gameState.opp.hand, gameState.me.hand];
+        showBanner('🔄 HAI BÊN ĐỔI BÀI TRÊN TAY!', 'cyan');
+      }
+      drawCard(gameState, side, true);
+      if (isRule('swap3')) { drawCard(gameState, side, false); drawCard(gameState, side, false); }
+
       if (gameState.fieldSpell && gameState.fieldSpell.id === 's_field_lava') {
         dealDamage(side, 300);
       }
@@ -3646,10 +3607,11 @@
         const cost = tributeCost(c), mine = weakest();
         if (mine.length < cost || (!cost && !ai.monsters.includes(null))) return false;
         // Cấp cao không hiến tế quái mạnh để đổi lấy quái yếu hơn
-        return level === 'normal' || !cost || c.atk > mine[cost - 1].v + 200;
+        return level === 'normal' || !cost || (isRule('reverse') ? c.def : c.atk) > mine[cost - 1].v + 200;
       });
       const bonus = c => level === 'expert' && ['m_inferno_dragon', 'm_chaos_emperor', 'm_celestial_archon', 'm_spark_fox', 'm_valkyrie_knight'].includes(c.id) ? 500 : 0;
-      list.sort((a, b) => (b.atk + bonus(b)) - (a.atk + bonus(a)) || tributeCost(a) - tributeCost(b));
+      const power = c => (isRule('reverse') ? c.def : c.atk) + bonus(c);
+      list.sort((a, b) => power(b) - power(a) || tributeCost(a) - tributeCost(b));
       const card = list[0];
       if (!card) return done();
       weakest().slice(0, tributeCost(card)).forEach(t => destroyMonster('opp', t.i));
@@ -3657,13 +3619,15 @@
       if (zoneIdx === -1) return done();
       ai.hand.splice(ai.hand.indexOf(card), 1);
       ai.normalSummoned = true;
-      const defend = level !== 'normal' && strongestFoe() >= card.atk && card.def > card.atk;
+      const defend = level !== 'normal' && (isRule('reverse') ? strongestFoe() >= card.def && card.atk > card.def : strongestFoe() >= card.atk && card.def > card.atk);
       const mon = {
         ...card, pos: defend ? 'DEF' : 'ATK', canAttack: true, attacksLeft: card.id === 'm_twin_blade' ? 2 : 1,
         tempAtk: 0, tempDef: 0, summonTurn: gameState.turn,
         wakeTurn: card.id === 'm_ice_dragon_1000' ? gameState.turn + 1 : gameState.turn
       };
       ai.monsters[zoneIdx] = mon;
+      if (isRule('toll')) dealDamage('opp', 500);
+      if (gameState.over) return;
       playSfx('summon');
       showBanner(`🤖 ĐỐI THỦ TRIỆU HỒI ${mon.name.toUpperCase()}!`, 'red');
       updateUI();
@@ -3679,7 +3643,7 @@
       const prio = ['t_mirror_force', 't_aether_barrier', 't_trap_hole', 't_royal_decree', 's_quick_shield', 't_scale_power'];
       const traps = ai.hand.filter(c => c.type === 'trap' || c.id === 's_quick_shield');
       if (level !== 'normal') traps.sort((a, b) => prio.indexOf(a.id) - prio.indexOf(b.id));
-      for (const t of traps.slice(0, { normal: 1, hard: 2, expert: 4 }[level])) {
+      for (const t of traps.slice(0, { normal: 1, hard: 2, expert: 5 }[level])) {
         const slot = ai.st.indexOf(null);
         if (slot === -1) break;
         ai.hand.splice(ai.hand.indexOf(t), 1);
@@ -3732,7 +3696,7 @@
     function finishAITurn() {
       if (!gameState || gameState.over) return;
       if (gameState.aiLevel === 'expert') {
-        monsOf('opp').forEach(m => { if (m.pos === 'ATK' && m.def > m.atk && strongestFoe() > getEffectiveAtk(m, 'opp')) m.pos = 'DEF'; });
+        monsOf('opp').forEach(m => { if (m.pos === 'ATK' && getEffectiveDef(m) > getEffectiveAtk(m, 'opp') && strongestFoe() > getEffectiveAtk(m, 'opp')) m.pos = 'DEF'; });
       }
       gameState.turn++;
       gameState.activeSide = 'me';
@@ -3853,8 +3817,8 @@
           <p class="text-xs bg-black/45 p-2.5 rounded-xl leading-relaxed text-slate-100">${card.desc}</p>
           ${card.type === 'monster' ? `
             <div class="flex justify-between font-extrabold text-xs bg-black/55 px-3 py-1.5 rounded-xl">
-              <span class="text-amber-300">ATK / ${card.atk}</span>
-              <span class="text-sky-300">DEF / ${card.def}</span>
+              <span class="text-amber-300">ATK / ${shown(card).atk}</span>
+              <span class="text-sky-300">DEF / ${shown(card).def}</span>
             </div>` : ''}
         </div>
       `;
@@ -3876,7 +3840,7 @@
           <p class="text-[8.5px] leading-tight text-slate-100 line-clamp-2 bg-black/35 p-1 rounded">${card.desc}</p>
           <div class="flex items-center justify-between text-[9px] font-extrabold bg-black/50 px-1.5 py-0.5 rounded">
             ${card.type === 'monster'
-              ? `<span class="text-amber-300">A:${card.atk}</span><span class="text-sky-300">D:${card.def}</span>`
+              ? `<span class="text-amber-300">A:${shown(card).atk}</span><span class="text-sky-300">D:${shown(card).def}</span>`
               : `<span class="text-emerald-200 truncate">${card.subType}</span>`
             }
           </div>
@@ -4026,68 +3990,6 @@
     };
 
     // ==================== MINIGAME: BLIND STAT CLASH ====================
-    let clashState = null;
-
-    window.openStatClash = function() {
-      const monsters = CARD_DB.filter(c => c.type === 'monster').sort(() => Math.random() - 0.5);
-      clashState = {
-        round: 1,
-        myScore: 0,
-        oppScore: 0,
-        myCards: monsters.slice(0, 3),
-        oppCards: monsters.slice(3, 6),
-        criteria: ['ATK', 'DEF', 'LEVEL'].sort(() => Math.random() - 0.5)
-      };
-      showScreen('clash');
-      renderClash();
-    };
-
-    function renderClash() {
-      document.getElementById('clash-my-score').textContent = clashState.myScore;
-      document.getElementById('clash-opp-score').textContent = clashState.oppScore;
-      document.getElementById('clash-round-label').textContent = `Hiệp ${Math.min(clashState.round, 3)} / 3`;
-      const crit = clashState.criteria[clashState.round - 1] || 'ATK';
-      const critLabel = crit === 'ATK' ? 'TẤN CÔNG (ATK)' : (crit === 'DEF' ? 'PHÒNG THỦ (DEF)' : 'CẤP SAO (LEVEL)');
-      document.getElementById('clash-criterion').textContent = `Tiêu chí: ${critLabel}`;
-
-      const handEl = document.getElementById('clash-hand');
-      handEl.innerHTML = clashState.myCards.map((c, idx) => `
-        <div onclick="playClashRound(${idx})" class="cursor-pointer hover:-translate-y-1 transition">
-          ${renderCardLarge(c)}
-        </div>
-      `).join('');
-    }
-
-    window.playClashRound = function(myIdx) {
-      if (clashState.round > 3) return;
-      const crit = clashState.criteria[clashState.round - 1];
-      const myCard = clashState.myCards.splice(myIdx, 1)[0];
-      const oppCard = clashState.oppCards.pop();
-
-      const getVal = (c) => crit === 'ATK' ? c.atk : (crit === 'DEF' ? c.def : c.level);
-      const myVal = getVal(myCard);
-      const oppVal = getVal(oppCard);
-
-      let msg = `Bạn chọn ${myCard.name} (${myVal}) vs Đối thủ chọn ${oppCard.name} (${oppVal}) → `;
-      if (myVal > oppVal) { clashState.myScore++; msg += 'BẠN THẮNG HIỆP NÀY! 🎉'; playSfx('buff'); }
-      else if (myVal < oppVal) { clashState.oppScore++; msg += 'ĐỐI THỦ THẮNG HIỆP NÀY!'; playSfx('damage'); }
-      else { msg += 'HÒA NHAU!'; }
-
-      const banner = document.getElementById('clash-result-banner');
-      banner.textContent = msg;
-      banner.classList.remove('hidden');
-
-      clashState.round++;
-      if (clashState.round > 3) {
-        const finalMsg = clashState.myScore > clashState.oppScore
-          ? `CHUNG CUỘC: BẠN THẮNG (${clashState.myScore}-${clashState.oppScore})! 🏆`
-          : (clashState.myScore < clashState.oppScore
-            ? `CHUNG CUỘC: BẠN THUA (${clashState.myScore}-${clashState.oppScore})!`
-            : `CHUNG CUỘC: HÒA (${clashState.myScore}-${clashState.oppScore})!`);
-        banner.textContent = msg + ' | ' + finalMsg;
-      }
-      renderClash();
-    };
 
     // ==================== NAVIGATION & MODALS ====================
     window.showScreen = function(name) {
@@ -4095,7 +3997,7 @@
         stopTurnTimer();
         stopCriticalAlert();
       }
-      ['login', 'menu', 'deckbuilder', 'online', 'duel', 'gallery', 'clash'].forEach(s => {
+      ['login', 'menu', 'deckbuilder', 'online', 'duel', 'gallery'].forEach(s => {
         document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== name);
       });
     };
@@ -4116,7 +4018,6 @@
       openModal('modal-info');
     }
 
-    document.getElementById('ai-level').value = getAiLevel();
     restoreSession();
   </script>
 </body>
