@@ -208,6 +208,19 @@
     html.land #opp-panel, html.land #my-panel { padding-top: 0; padding-bottom: 0; }
     html.land [id^="modal-"]:not([id$="-box"]) { overflow: auto; }
     html.land [id^="modal-"]:not([id$="-box"]) > * { max-height: 100%; overflow: auto; margin: auto; }
+    .el-card.el-hoa { background: linear-gradient(160deg, #dc2626, #450a0a) !important; border-color: #f87171 !important; }
+    .el-card.el-thuy { background: linear-gradient(160deg, #2563eb, #0b1b4d) !important; border-color: #60a5fa !important; }
+    .el-card.el-tho { background: linear-gradient(160deg, #92602c, #3b2410) !important; border-color: #d6a15f !important; }
+    .el-card.el-phong { background: linear-gradient(160deg, #15803d, #052e16) !important; border-color: #4ade80 !important; }
+    .el-card.el-quang { background: linear-gradient(160deg, #b8960b, #5c4a05) !important; border-color: #fde047 !important; }
+    .el-card.el-am { background: linear-gradient(160deg, #1c1826, #030305) !important; border-color: #6b5b8a !important; }
+    .el-card.el-bang { background: linear-gradient(160deg, #0891b2, #0c3b4a) !important; border-color: #a5f3fc !important; }
+    .el-card.el-thuong { background: linear-gradient(160deg, #6b7280, #27272a) !important; border-color: #d1d5db !important; }
+    .zone-locked { border: 2px solid #ef4444 !important; background: #450a0a !important; }
+    .zone-locked::after { content: ' 🔒'; }
+    body.inked :is(#my-hand, #my-monster-zones, #opp-monster-zones, #my-st-zones) > * > * { visibility: hidden; }
+    body.inked :is(#my-hand, #my-monster-zones, #my-st-zones) > * { background: #05050a !important; border-color: #4c1d95 !important; }
+    body.inked #modal-action-box > :first-child { filter: blur(12px); }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -489,7 +502,7 @@
           🎰 Sòng Bài May Rủi
         </button>
         <button onclick="openGallery()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold transition">
-          📚 Thư Viện (44 Lá)
+          📚 Thư Viện
         </button>
       </div>
     </div>
@@ -525,10 +538,10 @@
       <!-- Left: Card Pool -->
       <div class="lg:col-span-7 bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-bold text-sm text-amber-300">Kho Thẻ Bài (44 Lá)</h3>
+          <h3 class="font-bold text-sm text-amber-300">Kho Thẻ Bài</h3>
           <div class="flex flex-wrap gap-1.5">
             <button onclick="filterDeckPool('all')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold">Tất Cả</button>
-            <button onclick="filterDeckPool('new')" class="px-2.5 py-1 rounded-lg bg-sky-900/80 border border-sky-400/50 text-sky-200 text-[11px] font-bold">✨ 12 Thẻ Mới</button>
+            <button onclick="filterDeckPool('new')" class="px-2.5 py-1 rounded-lg bg-sky-900/80 border border-sky-400/50 text-sky-200 text-[11px] font-bold">✨ Thẻ Mới</button>
             <button onclick="filterDeckPool('monster')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold">Quái Thú</button>
             <button onclick="filterDeckPool('spell')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold">Phép</button>
             <button onclick="filterDeckPool('trap')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold">Bẫy</button>
@@ -761,7 +774,7 @@
       </div>
       <div class="flex flex-wrap gap-2">
         <button onclick="filterGallery('all')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">Tất Cả (44)</button>
-        <button onclick="filterGallery('new')" class="px-3 py-1.5 rounded-lg bg-sky-900 border border-sky-400 text-sky-200 text-xs font-bold">✨ 12 Thẻ Mới</button>
+        <button onclick="filterGallery('new')" class="px-3 py-1.5 rounded-lg bg-sky-900 border border-sky-400 text-sky-200 text-xs font-bold">✨ Thẻ Mới</button>
         <button onclick="filterGallery('monster')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold">Quái Vật</button>
         <button onclick="filterGallery('spell')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold">Bài Phép</button>
         <button onclick="filterGallery('trap')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold">Bài Bẫy</button>
@@ -1327,6 +1340,7 @@
           ownedBadges: playerProfile.ownedBadges,
           equippedBadge: playerProfile.equippedBadge,
           customDeck: playerProfile.customDeck,
+          extraDeck: sanitizeExtra(playerProfile.extraDeck),
           onlineMatches: playerProfile.onlineMatches || 0,
           onlineWins: playerProfile.onlineWins || 0,
           checkinDay: playerProfile.checkinDay || 0,
@@ -1469,11 +1483,12 @@
         xp: data.xp || 0,
         ownedBadges: data.ownedBadges || [],
         equippedBadge: data.equippedBadge || null,
+        extraDeck: data.extraDeck,
         onlineMatches: data.onlineMatches || 0,
         onlineWins: data.onlineWins || 0,
         checkinDay: data.checkinDay || 0,
         checkinDate: data.checkinDate || '',
-        customDeck: (Array.isArray(data.customDeck) && data.customDeck.length === 40) ? data.customDeck : [...DEFAULT_DECK_40]
+        customDeck: (Array.isArray(data.customDeck) && data.customDeck.length === 40) ? sanitizeDeck(data.customDeck) : sanitizeDeck(DEFAULT_DECK_40)
       };
     }
 
@@ -2052,7 +2067,7 @@
     }
 
     function randomDeckIds() {
-      const pool = CARD_DB.flatMap(c => [c.id, c.id, c.id]);
+      const pool = CARD_DB.filter(c => !c.extra).flatMap(c => Array(maxCopies(c.id)).fill(c.id));
       return Array.from({ length: 40 }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     }
 
@@ -2120,8 +2135,10 @@
 
     window.openDeckBuilder = function() {
       editingDeck = [...playerProfile.customDeck];
+      editingExtra = sanitizeExtra(playerProfile.extraDeck);
       showScreen('deckbuilder');
       renderDeckBuilder();
+      renderExtraDeck();
     };
 
     window.filterDeckPool = function(filter) {
@@ -2160,6 +2177,7 @@
       // Render Pool
       poolGrid.innerHTML = '';
       const filtered = CARD_DB.filter(c => {
+        if (c.extra) return false;
         if (currentDeckPoolFilter === 'all') return true;
         if (currentDeckPoolFilter === 'new') return c.isNew;
         return c.type === currentDeckPoolFilter;
@@ -2169,11 +2187,11 @@
         const inDeckCount = counts[c.id] || 0;
         const el = document.createElement('div');
         el.className = `cursor-pointer rounded-xl p-2 border-2 ${getCardFrameClass(c)} flex flex-col justify-between gap-1 hover:scale-[1.02] transition relative`;
-        el.onclick = () => addCardToEditingDeck(c.id);
+        el.onclick = () => showCardInfo(c, [['➕ Thêm vào bộ bài', () => addCardToEditingDeck(c.id)]]);
         el.innerHTML = `
           <div class="flex items-center justify-between gap-1">
             <span class="font-bold text-[10px] text-white truncate">${c.name}</span>
-            <span class="px-1.5 py-0.5 rounded bg-black/70 text-[10px] font-black ${inDeckCount >= 3 ? 'text-rose-400' : 'text-amber-300'}">${inDeckCount}/3</span>
+            <span class="px-1.5 py-0.5 rounded bg-black/70 text-[10px] font-black ${inDeckCount >= maxCopies(c.id) ? 'text-rose-400' : 'text-amber-300'}">${inDeckCount}/${maxCopies(c.id)}</span>
           </div>
           ${c.isNew ? `<span class="text-[8px] font-black text-sky-200 bg-sky-900/90 px-1 rounded w-fit">✨ MỚI</span>` : ''}
           <div class="h-11 rounded overflow-hidden border border-black/40">${c.art}</div>
@@ -2194,7 +2212,7 @@
         const item = document.createElement('div');
         item.className = `cursor-pointer p-2 rounded-xl border ${getCardFrameClass(c)} flex flex-col justify-between gap-1 hover:opacity-85 transition`;
         item.title = 'Nhấn để bỏ lá bài này khỏi bộ bài';
-        item.onclick = () => removeCardFromEditingDeck(id);
+        item.onclick = () => showCardInfo(CARD_DB.find(x => x.id === id), [['➖ Bỏ khỏi bộ bài', () => removeCardFromEditingDeck(id)]]);
         item.innerHTML = `
           <div class="flex items-center justify-between gap-1">
             <span class="text-[10px] font-bold text-white truncate">${c.name}</span>
@@ -2214,8 +2232,8 @@
         return;
       }
       const currentCopies = editingDeck.filter(id => id === cardId).length;
-      if (currentCopies >= 3) {
-        showInfoModal('Giới Hạn Bản Sao', 'Mỗi loại thẻ bài chỉ được phép tối đa 3 bản sao trong bộ bài 40 lá.');
+      if (currentCopies >= maxCopies(cardId)) {
+        showInfoModal('Giới Hạn Bản Sao', 'Mỗi loại thẻ bài chỉ được phép số bản sao giới hạn (lá hạn chế: 1, lá thường: 3).');
         return;
       }
       editingDeck.push(cardId);
@@ -2254,6 +2272,7 @@
         return;
       }
       playerProfile.customDeck = [...editingDeck];
+      playerProfile.extraDeck = [...editingExtra];
       applyProfileUI();
       playSfx('coin');
       await saveProfileToCloud();
@@ -2268,13 +2287,580 @@
     let turnTimerInterval = null;
     let turnSecondsLeft = 40;
 
+
+    // ==================== BỘ BÀI CẬP NHẬT ====================
+    CARD_DB.push(...[{"name": "Phượng Hoàng Lửa Thiêng", "type": "monster", "element": "Hỏa", "tribe": "Thần Thú", "level": 5, "atk": 1600, "desc": "Khi triệu hồi giảm 100 ATK của quái vật đối phương", "id": "n_m0", "def": 750, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#450a0a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🔥</text></svg>"}, {"name": "Thủy Thần Hamafa", "type": "monster", "element": "Thủy", "tribe": "Thần Thú", "level": 5, "atk": 1650, "desc": "Tấn công lên các quái thú hệ Hỏa tăng +200 ATK (Hiệu ứng chưa hoạt động)", "id": "n_m1", "def": 800, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#082f49\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌊</text></svg>"}, {"name": "Hổ Táng", "type": "monster", "element": "Thổ", "tribe": "Thần Thú", "level": 5, "atk": 1700, "desc": "Khi bị tấn công tự trừ một nửa ATK để tiếp tục tồn tại trên sân (Hiệu ứng chưa hoạt động)", "id": "n_m2", "def": 600, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Lò Phản Ứng Nóng chảy", "type": "monster", "element": "Hỏa", "tribe": "Máy Móc", "level": 2, "atk": 400, "desc": "Khi có 1 quái vật máy móc bị tiêu diệt trên cả địch lẫn ta nó sẽ tăng +300 DEF (Hiệu ứng chưa hoạt động)", "id": "n_m3", "def": 1700, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#450a0a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🔥</text></svg>"}, {"name": "Thiên Thần Sa Ngã", "type": "monster", "element": "Ám", "tribe": "Con Người", "level": 4, "atk": 1400, "desc": "Khi tồn tại 2 lượt trên sân sẽ tự động tự chết và sẽ lôi 1 quái thú ngẫu nhiên của đối thủ xuống mộ (Hiệu ứng chưa hoạt động)", "id": "n_m4", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Chiến Binh Damat", "type": "monster", "element": "Quang", "tribe": "Con Người", "level": 3, "atk": 1200, "desc": "Cứ mỗi lượt sẽ tăng +100 ATK +100 DEF không có giới hạn tăng", "id": "n_m5", "def": 1200, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>"}, {"name": "Kẻ Đánh Cắp Ánh Sáng", "type": "monster", "element": "Ám", "tribe": "Ác Quỷ", "level": 3, "atk": 1000, "desc": "Cướp 1 lá bài ngẫu nhiên của đối thủ,Khi bị tiêu diệt sẽ lôi 1 lá của bản thân tùy chọn xuống cùng và tăng cho quái thú của bản thân +100 ATK", "id": "n_m6", "def": 500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Hỏa Diệm Vương", "type": "monster", "element": "Hỏa", "tribe": "Ác Quỷ", "level": 7, "atk": 2900, "desc": "Hiến tế 2 quái thú hệ Hỏa để triệu hồi,Khi triệu hồi khiến cho quái thú xung quanh giảm 50% DEF,Khiến đối thủ mất 1000 LP khi hiến tế thêm 1 quái thú hệ Hỏa trên tay hoặc trên Sân", "id": "n_m7", "def": 1600, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#450a0a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🔥</text></svg>"}, {"name": "Kẻ Tự Sát", "type": "monster", "element": "Hỏa", "tribe": "Con Người", "level": 3, "atk": 1100, "desc": "Khi tấn công quái thú dưới 6 sao sẽ tự hủy khiến đối thủ chết theo, Còn khi tấn công quái thú trên 6 sao sẽ khiến quái thú đó giảm -1000 ATK (Hiệu ứng chưa hoạt động)", "id": "n_m8", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#450a0a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🔥</text></svg>"}, {"name": "Phù Thủy Già Cuỗi", "type": "monster", "element": "Quang", "tribe": "Con Người", "level": 6, "atk": 2400, "desc": "Hiến tế 2 là bài Phép trên tay để triệu hồi,Không bị ảnh hưởng bởi bài phép,bài bẫy.Mỗi lượt gây -300 LP lên đối thủ mà không cần đánh", "id": "n_m9", "def": 2200, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>"}, {"name": "Cỗ Máy Tik Tack", "type": "monster", "element": "Ám", "tribe": "Máy Móc", "level": 5, "atk": 1850, "desc": "Trong lượt kế tiếp đối thủ không thể úp bài phép hay bài bẫy.Khi bị chọn là mục tiêu tấn công sẽ khiến đối thủ bị hiệu ứng nhiễu và tự kết thúc lượt tấn công (Hiệu ứng chưa hoạt động)", "id": "n_m10", "def": 2000, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Vĩ Nhân Cuối Cùng", "type": "monster", "element": "Ám", "tribe": "Con Người", "level": 3, "atk": 1300, "desc": "Khi triệu hồi anh ta sẽ vô hiệu tất cả hiệu ứng của quái thú của địch bất kể là gì trừ khi bị tiêu diệt (Hiệu ứng chưa hoạt động)", "id": "n_m11", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Cá Mập Săn Mồi", "type": "monster", "element": "Thủy", "tribe": "Thần Thú", "level": 5, "atk": 1650, "desc": "Khi tấn công các quái thú ở thế phòng thủ vẫn trừ trực tiếp vào điểm LP của đối thủ (Hiệu ứng chưa hoạt động)", "id": "n_m12", "def": 1400, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#082f49\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌊</text></svg>"}, {"name": "Tàu Ngầm Hạt Nhân", "type": "monster", "element": "Thủy", "tribe": "Máy Móc", "level": 4, "atk": 1350, "desc": "Không bị chọn là mục tiêu tấn công khi ở thế phòng thủ,trừ khi chỉ có 1 mình trên sân.Có thể hiến tế 1 quái thú Hệ Thủy để làm vật bắn tăng +600 ATK +500 DEF trong 1 lượt (Hiệu ứng chưa hoạt động)", "id": "n_m13", "def": 1750, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#082f49\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌊</text></svg>"}, {"name": "Sứa Điện Vực Sâu", "type": "monster", "element": "Thủy", "tribe": "Quái Vật", "level": 3, "atk": 1200, "desc": "Khi bị tiêu diệt: Trả 1 quái thú đối thủ về tay; đối thủ không được triệu hồi quái thú cùng tên ở lượt sau.", "id": "n_m14", "def": 1200, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#082f49\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌊</text></svg>"}, {"name": "Giao Long Sương Mù", "type": "monster", "element": "Thủy", "tribe": "Rồng", "level": 5, "atk": 1750, "desc": "Đẩy 2 quái thú về thế phòng thủ trong 2 lượt (Hiệu ứng chưa hoạt động)", "id": "n_m15", "def": 1400, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#082f49\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌊</text></svg>"}, {"name": "Mực đen", "type": "monster", "element": "Thủy", "tribe": "Quái Thú", "level": 6, "atk": 2000, "desc": "Hiến tế 1 quái thú để triệu hồi, Khi triệu dùng chiêu phun mực hồi chiêu khoảng 2 lượt: Khiến trong mắt đối thủ tất cả lá bài đều úp và không thể xác định quái thú (Hiệu ứng chưa hoạt động)", "id": "n_m16", "def": 2000, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#082f49\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌊</text></svg>"}, {"name": "Nữ Hoàng Đại Dương", "type": "monster", "element": "Thủy", "tribe": "Con người", "level": 6, "atk": 2100, "desc": "Hiến tế 1 quái thú để triệu hồi,Khi triệu dùng chiêu sóng thần hồi chiêu khoảng 2 lượt: Khiến 1 quái thú đối phương về tay đối (Hiệu ứng chưa hoạt động)", "id": "n_m17", "def": 2300, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#082f49\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌊</text></svg>"}, {"name": "Hộ Vệ Đảo San Hô", "type": "monster", "element": "Thủy", "tribe": "Con người", "level": 4, "atk": 1500, "desc": "Khi xung quanh có quái thú hệ thủy khả năng phòng thủ tăng +200 DEF", "id": "n_m18", "def": 2000, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#082f49\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌊</text></svg>"}, {"name": "Kiến Trúc Sư Đá Ngầm", "type": "monster", "element": "Thổ", "tribe": "Con người", "level": 3, "atk": 1100, "desc": "Khi triệu hồi: Đặt 1 Ấn Đá lên 1 quái thú ngẫu nhiên (mỗi Ấn chặn 1 lần bị tiêu diệt). (Hiệu ứng chưa hoạt động)", "id": "n_m19", "def": 700, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Rùa Pháo Đài", "type": "monster", "element": "Thổ", "tribe": "Thần Thú", "level": 5, "atk": 700, "desc": "Có thể tấn công khi đang ở thế Phòng Thủ (dùng chỉ số DEF thay cho ATK). (Hiệu ứng chưa hoạt động)", "id": "n_m20", "def": 1650, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Thần Núi", "type": "monster", "element": "Thổ", "tribe": "Thần", "level": 4, "atk": 1300, "desc": "Khi đối thủ tấn công quái thú phe địch,quái thú này sẽ gánh chịu thay cho (Hiệu ứng chưa hoạt động)", "id": "n_m21", "def": 1700, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Golem Đất", "type": "monster", "element": "Thổ", "tribe": "Quái vật", "level": 4, "atk": 1450, "desc": "Có kĩ năng ném đất thời gian hồi chiêu 3 lượt: Khi ném khiến đối phương giảm -200 ATK, -200 DEF (Hiệu ứng chưa hoạt động)", "id": "n_m22", "def": 1600, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Earth 001", "type": "monster", "element": "Thổ", "tribe": "Không Xác định", "level": 7, "atk": 3000, "desc": "Hiến tế 2 quái thú hệ Thổ để triệu hồi,buff thủ cho quái thủ phe mình lên +1000 DEF, giảm thủ quái thú địch xuống 0, Khi tấn công sẽ dựa vào hệ số thủ của quái thú đối phương để tấn công và trừ thẳng vào điểm gốc.", "id": "n_m23", "def": 3000, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Đống Cát Bụi", "type": "monster", "element": "Thổ", "tribe": "Không Xác Định", "level": 3, "atk": 400, "desc": "Khi bị tiêu diệt triệu hồi quái thú \"Cát\"", "id": "n_m24", "def": 0, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Cát", "type": "monster", "element": "Thổ", "tribe": "Không Xác Định", "level": 1, "atk": 0, "desc": "Không có", "id": "n_m25", "def": 0, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Bọ Cạp Hầm Mỏ", "type": "monster", "element": "Thổ", "tribe": "Quái Vật", "level": 3, "atk": 1300, "desc": "Khi triệu hồi: Hủy 1 bài Úp của đối thủ. Nếu hủy đúng Bẫy, cộng +800 DEF cho 1 quái thú Thổ.", "id": "n_m26", "def": 1200, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Cỗ Máy Nghiền Nát", "type": "monster", "element": "Thổ", "tribe": "Máy Móc", "level": 5, "atk": 1700, "desc": "Miễn nhiễm mọi hiệu ứng trừ từ bài Phép Thường. Khi đánh quái thú yếu hơn DEF của nó, tiêu diệt ngay. (Hiệu ứng chưa hoạt động)", "id": "n_m27", "def": 1800, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Ác Quỷ Hang Sâu", "type": "monster", "element": "Thổ", "tribe": "Ác Quỷ", "level": 4, "atk": 1300, "desc": "Khóa 1 ô quái thú của đối thủ khiến ô đó không thể triệu hồi quái vật cho đến khi lá này rời sân (Hiệu ứng chưa hoạt động)", "id": "n_m28", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Địa Long Bọc Thép", "type": "monster", "element": "Thổ", "tribe": "Rồng", "level": 5, "atk": 1500, "desc": "Với mỗi quái thú hệ Thổ dưới mộ quái thú tăng +200 ATK", "id": "n_m29", "def": 1400, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Chế Tác Viên Thạch Anh", "type": "monster", "element": "Thổ", "tribe": "Máy Móc", "level": 4, "atk": 1400, "desc": "Biến 1 quái thú Thổ ở Mộ thành bài Trang Bị gắn vào quái thú trên sân tăng +300 ATK (Hiệu ứng chưa hoạt động)", "id": "n_m30", "def": 1700, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>"}, {"name": "Sát Thủ Gió Lốc", "type": "monster", "element": "Phong", "tribe": "Chiến Binh", "level": 4, "atk": 1550, "desc": "Sau khi tấn công: Tự đẩy bản thân về tay để triệu hồi Đặc Biệt 1 quái thú Phong Cấp 4 sao trở xuống từ tay. (Hiệu ứng chưa hoạt động)", "id": "n_m31", "def": 1100, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#052e16\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌪️</text></svg>"}, {"name": "Ưng Thần Chớp Nhoáng", "type": "monster", "element": "Phong", "tribe": "Thần thú", "level": 4, "atk": 1450, "desc": "Liên Kích 2 lần. Nếu tấn công trực tiếp, sát thương bị giảm một nửa nhưng được rút 1 lá.", "id": "n_m32", "def": 1200, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#052e16\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌪️</text></svg>"}, {"name": "Pháp Sư Giông Tố", "type": "monster", "element": "Phong", "tribe": "Phù Thủy", "level": 6, "atk": 2250, "desc": "Hiến tế 1 quái thú để triệu hồi.Khi triệu hồi sẽ có kỹ năng Gió lốc hồi chiêu trong 2 lượt: Khi sử dụng đẩy 1 lá bài quái thú, bài phép tùy chọn về tay đối thủ (Hiệu ứng chưa hoạt động)", "id": "n_m33", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#052e16\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌪️</text></svg>"}, {"name": "Phi Cơ Không Kích", "type": "monster", "element": "Phong", "tribe": "Máy Móc", "level": 3, "atk": 1100, "desc": "Khi trên sân có thể tự hủy để tiêu diệt một lá bài phép úp của đối phương,nếu đó là bài bẫy (Hiệu ứng chưa hoạt động)", "id": "n_m34", "def": 1200, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#052e16\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌪️</text></svg>"}, {"name": "Dực Long Siêu Thanh", "type": "monster", "element": "Phong", "tribe": "Rồng", "level": 5, "atk": 1650, "desc": "Khi bị tấn công quái thú sẽ không chết mà sẽ hấp thụ đòn đánh đó tăng +200 ATK,lượt thứ hai sẽ mất khả năng này (Hiệu ứng chưa hoạt động)", "id": "n_m35", "def": 1300, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#052e16\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌪️</text></svg>"}, {"name": "Thiên Thần Bão Tố", "type": "monster", "element": "Phong", "tribe": "Tiên Tộc", "level": 6, "atk": 2400, "desc": "Hiến tế 1 quái thú để triệu hồi.Khi triêu hồi sẽ có kỹ năng Hiến tế 1 lá Phong trên sân để tất cả quái thú Phong còn lại được tấn công thêm 1 lần. (Hiệu ứng chưa hoạt động)", "id": "n_m36", "def": 2000, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#052e16\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌪️</text></svg>"}, {"name": "Sói Tuyết", "type": "monster", "element": "Phong", "tribe": "Thần Thú", "level": 4, "atk": 1500, "desc": "Khi trên sau 2 lượt sân triệu hồi thêm một lá \"Sói Tuyết\" trên sân,khi cả hai sẽ tăng +200 ATK (Hiệu ứng chưa hoạt động)", "id": "n_m37", "def": 1100, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#052e16\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌪️</text></svg>"}, {"name": "Cơn Lốc Cuồng Nộ", "type": "monster", "element": "Phong", "tribe": "Không Xác Định", "level": 7, "atk": 2900, "desc": "Hiến tế 2 quái thú để triệu hồi.Khi triệu hồi: Số lần tấn công của lá này bằng số quái thú Phong bạn có trên sân (tối đa 3). (Hiệu ứng chưa hoạt động)", "id": "n_m38", "def": 2200, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#052e16\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌪️</text></svg>"}, {"name": "Kỵ Sĩ Chân Không", "type": "monster", "element": "Phong", "tribe": "Chiến Binh", "level": 5, "atk": 1600, "desc": "Bắt đối thủ bỏ 1 lá ngẫu nhiên trên tay.", "id": "n_m39", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#052e16\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌪️</text></svg>"}, {"name": "Tu Sĩ Quang Minh", "type": "monster", "element": "Quang", "tribe": "Con Người", "level": 4, "atk": 1450, "desc": "Bất cứ khi nào bạn hồi LP: Gây sát thương lên đối thủ bằng 50% lượng LP vừa hồi. (Hiệu ứng chưa hoạt động)", "id": "n_m40", "def": 1300, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>"}, {"name": "Bạch Kim Tinh", "type": "monster", "element": "Quang", "tribe": "Máy Móc", "level": 5, "atk": 1700, "desc": "Khi LP bạn ≥ 5.000: Lá này sẽ không bị ảnh hưởng bởi bài phép,bẫy (Hiệu ứng chưa hoạt động)", "id": "n_m41", "def": 1200, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>"}, {"name": "Kỵ Sĩ Nava", "type": "monster", "element": "Quang", "tribe": "Chiên Binh", "level": 5, "atk": 1550, "desc": "Khi chết sẽ không mất điểm gốc, mà cộng thêm vào +1000 điểm gốc", "id": "n_m42", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>"}, {"name": "Chiêu Quang Giả", "type": "monster", "element": "Quang", "tribe": "Phù Thủy", "level": 4, "atk": 1300, "desc": "Khi triệu hồi: Nếu LP bạn cao hơn đối thủ, rút 2 lá rồi đặt 1 lá từ tay xuống mộ.", "id": "n_m43", "def": 1300, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>"}, {"name": "Kỳ Lân Thánh Khiết", "type": "monster", "element": "Quang", "tribe": "Thần Thú", "level": 5, "atk": 1800, "desc": "Khi triệu hồi kỹ năng giảm -1000 LP ,khiến thời gian trôi qua 3 lượt.", "id": "n_m44", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>"}, {"name": "Chiến Giáp Ultra Ultimate", "type": "monster", "element": "Quang", "tribe": "Máy Móc", "level": 6, "atk": 2100, "desc": "Hiến tế 1 quái thú để triệu hồi, Kỹ năng \"Tâm quang sinh lực\" Thời gian hồi chiêu 2 lượt: Khi kích hoạt dùng 1000 LP để tăng 1000 ATK trong 1 lượt (Hiệu ứng chưa hoạt động)", "id": "n_m45", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>"}, {"name": "Bù Nhìn Quang Ảnh", "type": "monster", "element": "Quang", "tribe": "Không Xác Định", "level": 2, "atk": 700, "desc": "Khi bị tiêu diệt: Chuyển đổi toàn bộ sát thương dư thừa thành lượng LP hồi phục cho bạn. (Hiệu ứng chưa hoạt động)", "id": "n_m46", "def": 700, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>"}, {"name": "Nữ Thần Tự Do", "type": "monster", "element": "Quang", "tribe": "Tiên Tộc", "level": 5, "atk": 1750, "desc": "Hồi phục 2000 LP khi điểm gốc thấp hơn <5000 LP", "id": "n_m47", "def": 1600, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>"}, {"name": "Linh Thú Nhật Thực", "type": "monster", "element": "Quang", "tribe": "Thần Thú", "level": 4, "atk": 1300, "desc": "Mỗi lượt hồi phục +500 LP khi ở trên sân", "id": "n_m48", "def": 1400, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>"}, {"name": "Kẻ Đánh Cắp Mộ", "type": "monster", "element": "Ám", "tribe": "Con Người", "level": 3, "atk": 1200, "desc": "Khi triệu hồi: Đẩy 1 quái thú từ Mộ đối thủ sang Mộ của bạn.", "id": "n_m49", "def": 600, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Kẻ Chiêu Hồn", "type": "monster", "element": "Ám", "tribe": "Phù Thủy", "level": 4, "atk": 1400, "desc": "Mỗi 2 lượt triệu hồi 1 lá \"Bầy Xương Khô\" (Hiệu ứng chưa hoạt động)", "id": "n_m50", "def": 500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Bầy Xương Khô", "type": "monster", "element": "Ám", "tribe": "Quái Thú", "level": 2, "atk": 300, "desc": "Không có", "id": "n_m51", "def": 200, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Ký Sinh Trùng", "type": "monster", "element": "Ám", "tribe": "Sinh Vật", "level": 3, "atk": 400, "desc": "Khi được trao đổi qua tay đối thú,quái thú sẽ tự triệu hồi đặc biệt trên sân, quái thú không thể hiến tế,Mỗi lượt trên sân -500 LP (Hiệu ứng chưa hoạt động)", "id": "n_m52", "def": 300, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Đao Phủ Màn Sương", "type": "monster", "element": "Ám", "tribe": "Con Người", "level": 5, "atk": 1700, "desc": "Mỗi khi 1 quái thú được hồi sinh từ Mộ: Phá hủy 1 lá bài bất kỳ trên sân đối thủ. (Hiệu ứng chưa hoạt động)", "id": "n_m53", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Cỗ Máy Tái Chế Hồn", "type": "monster", "element": "Ám", "tribe": "Máy Móc", "level": 5, "atk": 1600, "desc": "Hiến tế 1 quái thú trên sân xuống mộ, Để rút 1 lá Hệ Ám 6 sao lên tay (Hiệu ứng chưa hoạt động)", "id": "n_m54", "def": 600, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Ma Đoạt Mạng", "type": "monster", "element": "Ám", "tribe": "Ma", "level": 4, "atk": 1400, "desc": "Khi bị tiêu diệt sẽ đoạt 1 phần sức sống của quái thú tấn công -500 ATK -600 DEF (Hiệu ứng chưa hoạt động)", "id": "n_m55", "def": 800, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Hắc Long Mộ Địa", "type": "monster", "element": "Ám", "tribe": "Ác Quỷ", "level": 6, "atk": 2200, "desc": "Hiến tế 1 quái thú để triệu hồi, Với mỗi quái thú hệ Ám dưới mộ cả hai bên thì sẽ tăng +100 ATK", "id": "n_m56", "def": 2000, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Sứ Giả Đêm Đen", "type": "monster", "element": "Ám", "tribe": "Ác Quỷ", "level": 3, "atk": 1300, "desc": "Khi ở trên sân mỗi quái thú Hệ Ám đều tăng lên +300 ATK", "id": "n_m57", "def": 400, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Bóng Ma Lây Nhiễm", "type": "monster", "element": "Ám", "tribe": "Ma", "level": 4, "atk": 1500, "desc": "Khi bị tiêu diệt trong chiến đấu: Biến quái thú đã giết nó thành Hệ Ám và vô hiệu hóa hiệu ứng của nó vĩnh viễn. (Hiệu ứng chưa hoạt động)", "id": "n_m58", "def": 600, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Đại Pháp Sư Tà Thuật", "type": "monster", "element": "Ám", "tribe": "Phù Thủy", "level": 6, "atk": 2400, "desc": "Hiến tế 1 quái thú để triệu hồi,Với mỗi quái thú hệ Ám bên đối thủ thì sẽ rút thêm 1 lá hồi chiêu 2 lượt cho chiêu này (Hiệu ứng chưa hoạt động)", "id": "n_m59", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>"}, {"name": "Thợ Rèn Tinh Thể", "type": "monster", "element": "Băng", "tribe": "Con Người", "level": 3, "atk": 1100, "desc": "Khi triệu hồi: Gắn 1 Ấn Băng lên 1 quái thú đối thủ (quái thú có Ấn Băng bị giảm 400 ATK và không thể làm vật hiến tế). (Hiệu ứng chưa hoạt động)", "id": "n_m60", "def": 1200, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#083344\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">❄️</text></svg>"}, {"name": "Sói Băng Hoang Dã", "type": "monster", "element": "Băng", "tribe": "Thần Thú", "level": 4, "atk": 1500, "desc": "Khi tấn công quái thú có Ấn Băng: Gây sát thương gấp đôi (Hiệu ứng chưa hoạt động)", "id": "n_m61", "def": 1300, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#083344\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">❄️</text></svg>"}, {"name": "Kỵ Sĩ Tuyết Phủ", "type": "monster", "element": "Băng", "tribe": "Chiến Binh", "level": 5, "atk": 1700, "desc": "Mọi quái thú đánh lá này sẽ bị gắn 1 Ấn Băng và đóng băng 1 lượt. (Hiệu ứng chưa hoạt động)", "id": "n_m62", "def": 1400, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#083344\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">❄️</text></svg>"}, {"name": "Pháp Sư Băng Tuyết", "type": "monster", "element": "Băng", "tribe": "Phù Thủy", "level": 5, "atk": 1650, "desc": "Phá hủy toàn bộ Ấn Băng trên sân đối thủ: Cứ mỗi Ấn bị phá, gây 500 sát thương trực tiếp. (Hiệu ứng chưa hoạt động)", "id": "n_m63", "def": 1450, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#083344\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">❄️</text></svg>"}, {"name": "Yeti", "type": "monster", "element": "Băng", "tribe": "Quái Vật", "level": 6, "atk": 2400, "desc": "Hiến Tế 1 quái thú để triệu hồi. Kỹ năng đặc biệt Phủ Kỳ Băng Thời gian hồi chiêu 3 lượt: khi kích hoạt tất cả quái thú phe địch bị dính Ấn Băng (Hiệu ứng chưa hoạt động)", "id": "n_m64", "def": 2000, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#083344\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">❄️</text></svg>"}, {"name": "Nữ Hoàng Băng Giá", "type": "monster", "element": "Băng", "tribe": "Chiến Binh", "level": 7, "atk": 2900, "desc": "Hiến tế hai quái thú hệ băng để triệu hồi. Khi trên sân 3 trên 5 ô của đối thủ sẽ bị khóa và nếu có quái vật trên đó thì tiêu diệt luôn trừ khi quái thú bị tiêu diệt nếu không hiệu ứng vĩnh viễn (Hiệu ứng chưa hoạt động)", "id": "n_m65", "def": 2100, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#083344\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">❄️</text></svg>"}, {"name": "Kẻ Giả Danh", "type": "monster", "element": "Thường", "tribe": "Con Người", "level": 3, "atk": 0, "desc": "Khi triệu hồi: Sao chép Hệ, Tộc, ATK, DEF và hiệu ứng của 1 quái thú từ 5 sao trở xuống trên sân đối thủ đến khi bị tiêu diệt (Hiệu ứng chưa hoạt động)", "id": "n_m66", "def": 0, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#1f2937\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⭐</text></svg>"}, {"name": "Lính Đánh Thuê", "type": "monster", "element": "Thường", "tribe": "Chiến Binh", "level": 4, "atk": 1300, "desc": "Khi triệu hồi sẽ mang hệ của quái thú bênh cạch (kích hoạt mọi điều kiện sân đấu/hiến tế). (Hiệu ứng chưa hoạt động)", "id": "n_m67", "def": 300, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#1f2937\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⭐</text></svg>"}, {"name": "Khối Rubik Của Dah", "type": "monster", "element": "Thường", "tribe": "Không Xác Định", "level": 5, "atk": 1500, "desc": "Khi triệu hồi mỗi lượt sẽ có 60% giải được nếu được thì sẽ được rút thêm 1 lá,sau 2 lượt sẽ tiếp tục giải,nếu giải không được sẽ Nổ và có thể triệu hồi 1 quái thú 5 sao trở xuống để thay thế (Hiệu ứng chưa hoạt động)", "id": "n_m68", "def": 1400, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#1f2937\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⭐</text></svg>"}, {"name": "Hợp Thể Alpha", "type": "monster", "element": "Thường", "tribe": "Không Xác Định", "level": 5, "atk": 1800, "desc": "Nếu trên sẽ có 3 quái thú hệ khác nhau lá này có thể triệu hồi mà không tính vào lượt triệu hồi thường (Hiệu ứng chưa hoạt động)", "id": "n_m69", "def": 1500, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#1f2937\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⭐</text></svg>"}, {"name": "Sói Tuyết Hai Đầu", "type": "monster", "element": "Phong", "tribe": "Thần Thú", "level": 6, "atk": 2400, "desc": "Khi tấn công quái thú sẽ lan qua quái thú lân cận khiến nó giảm -200 ATK tối đa 1 (Ra sân bằng Dung Hợp; hiệu ứng chưa hoạt động)", "fuse": ["Sói Tuyết", "Sói Tuyết"], "id": "n_m70", "def": 1800, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#052e16\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌪️</text></svg>", "extra": true}, {"name": "Kỵ Sĩ Tinh Vân Nava", "type": "monster", "element": "Quang", "tribe": "Chiến Binh", "level": 6, "atk": 2700, "desc": "Kỹ năng đặc biệt \"Gia Tốc Vạn Niên\" thời gian hồi 3 lượt: Lướt qua 3 lượt bài vẫn rút nhưng không có gì xảy ra,quái thú này sẽ không bị tiêu diệt bởi bài bẫy (Ra sân bằng Dung Hợp; hiệu ứng chưa hoạt động)", "fuse": ["Kỵ Sĩ Nava", "Kỳ Lân Thánh Khiết"], "id": "n_m71", "def": 2600, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>", "extra": true}, {"name": "Sứ Giả Đoạt Mệnh", "type": "monster", "element": "Ám", "tribe": "Chiến Binh", "level": 6, "atk": 2550, "desc": "Mọi quái thú Ám của bạn không thể bị tiêu diệt bởi hiệu ứng trong lượt này. Mỗi khi 1 quái thú rời sân (hoặc bị đưa vào Mộ), bạn có thể phá hủy 1 bài ngửa của đối thủ hoặc buộc họ bỏ 1 lá trên tay (1 lần/lượt). (Ra sân bằng Dung Hợp; hiệu ứng chưa hoạt động)", "fuse": ["Đao Phủ Màn Sương", "Sứ Giả Đêm Đen"], "id": "n_m72", "def": 2000, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#2e1065\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🌑</text></svg>", "extra": true}, {"name": "Albert Einstein", "type": "monster", "element": "Thổ", "tribe": "Con Người", "level": 6, "atk": 2200, "desc": "Mỗi 2 lượt có thể triệu hồi quái thú hệ Máy Móc bất kì 5 sao trở xuống lên sân,Kỹ năng đặc biệt \"Thuyết Tương Đối\" 1 lần dùng: Kéo giãn -30% LP của đối phương (Ra sân bằng Dung Hợp; hiệu ứng chưa hoạt động)", "fuse": ["Thợ Rèn Tinh Thể", "Kiến Trúc Sư Đá Ngầm"], "id": "n_m73", "def": 2700, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#422006\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">⛰️</text></svg>", "extra": true}, {"name": "Tam Linh Luân Hồi Thú", "type": "monster", "element": "Quang", "tribe": "Thần Thú", "level": 7, "atk": 3100, "desc": "Kỹ Năng \"Đặc Biệt Vũ Điệu Của Lửa\" hồi chiêu trong 3 lượt: Gây trực tiếp -2000 LP vào điểm gốc đối thủ (Ra sân bằng Dung Hợp; hiệu ứng chưa hoạt động)", "fuse": ["Phượng Hoàng Lửa Thiêng", "Thủy Thần Hamafa", "Hổ Táng"], "id": "n_m74", "def": 2600, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#4a3b05\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">✨</text></svg>", "extra": true}, {"id": "n_s0", "name": "Tìm Chốn Bình Minh", "type": "spell", "subType": "Phép Thường", "desc": "Hồi phục cho bản thân và đối thủ 1000 LP", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s1", "name": "Gắn Tay Lửa Đỏ", "type": "spell", "subType": "Phép Trang Bị", "desc": "Chọn 1 quái thú Hệ Hỏa để gắn vào tăng +400 ATK vĩnh viễn", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s2", "name": "Thanh Gươm Băng Giá", "type": "spell", "subType": "Phép Trang Bị", "desc": "Chọn 1 quái thú Hệ Băng để gắn vào tăng +400 ATK vĩnh viễn", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s3", "name": "Đồng Hồ Cát Vô Cực", "type": "spell", "subType": "Phép Thường", "desc": "Cả hai người chơi xào lại toàn bộ bài trên tay và Mộ vào bộ bài, sau đó rút 5 lá mới.", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s4", "name": "Thời Đại Robot", "type": "spell", "subType": "Phép Thường", "desc": "Tăng 30% ATK của quái thú thuộc máy móc", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s5", "name": "Lốc Xoáy Cuốn Phẳng", "type": "spell", "subType": "Phép Thường", "desc": "Trả về tay toàn bộ quái thú có ATK 1.900 trở xuống trên sân (trừ Hệ Thủy).", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s6", "name": "Áp Suất Vực Sâu", "type": "spell", "subType": "Phép Thường", "desc": "Ép các quái thú khác hệ Thủy, giảm 20% ATK và DEF", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s7", "name": "Còi Xương Gọi Rồng", "type": "spell", "subType": "Phép Thường", "desc": "Gọi 1 quái thú Rồng 5 sao trở xuống từ bộ bài lên sân", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s8", "name": "Bản Đồ Thủy Triều", "type": "spell", "subType": "Phép Nhanh", "desc": "Ngay lập tức rút 1 lá hệ Thủy 6 sao trở lên lên tay", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s9", "name": "Hiến Tế Lửa Thiêng", "type": "spell", "subType": "Phép Nhanh", "desc": "Hiến tế 1 quái thú Hỏa của bạn gây sát thương bằng nửa ATK gốc của nó lên đối thủ và rút 1 lá.", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s10", "name": "Phước Lành Tinh Tú", "type": "spell", "subType": "Phép Thường", "desc": "Tăng ATK cho 1 quái thú Quang bằng 1/4 lượng LP bạn đang cao hơn đối thủ (tối đa +1000).", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s11", "name": "Song Kiếm Cuồng Phong", "type": "spell", "subType": "Phép Thường", "desc": "Chọn quái thú tùy chọn hệ Phong,để thêm 1 lần tấn công nữa,không có tác dụng nên trong hiệu ứng quái thú đã có 2 lần tấn công", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s12", "name": "Dung Hợp", "type": "spell", "subType": "Phép Thường", "desc": "Dung Hợp Hai quái thú đã được quy định là dung hợp được", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s13", "name": "Sa Mạc Khô Cằn", "type": "spell", "subType": "Bài Sân Đấu", "desc": "Sấn Đấu: Tăng +400 DEF cho quái vật hệ Thổ và giảm -400 DEF của quái thú đối thủ", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s14", "name": "Vùng biển lặng", "type": "spell", "subType": "Bài Sân Đấu", "desc": "Sân Đấu: Tăng +400 ATK cho quái vật hệ Thủy khiến các tất cả quái thú 4 sao trở xuống bị đẩy về tay hết.", "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}]);
+    CARD_DB.filter(c => c.id.startsWith('n_')).forEach(c => c.isNew = true);
+    CARD_DB.push(...[{"id": "n_s20", "name": "Giao Kèo Quỷ Dữ", "type": "spell", "subType": "Phép Thường", "desc": "Chọn 1 quái thú từ bộ bài đưa lên tay, nhưng bạn mất 1.000 LP ở cuối lượt sau.", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s21", "name": "Sắc Lệnh Triều Thần", "type": "spell", "subType": "Phép Thường", "desc": "Nếu bạn có Vị Vua Bất Tử, gọi 2 Đầy Tớ Nhà Vua từ bộ bài/Mộ ra sân", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s22", "name": "Hồi Ức Bóng Đêm", "type": "spell", "subType": "Phép Nhanh", "desc": "Triệu hồi 1 quái thú hệ Ám từ Mộ 5 sao trở xuống", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s23", "name": "Tro Tàn Tái Sinh", "type": "spell", "subType": "Phép Thường", "desc": "Đưa 1 quái thú Hỏa từ Mộ vào lại bộ bài; nếu là Rồng hoặc Thần Thú, triệu hồi Đặc Biệt 1 lá Hỏa Cấp ≤ 4 từ tay.", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s24", "name": "Gió Đổi Chiều", "type": "spell", "subType": "Phép thường", "desc": "Đổi 1 quái thú Phong trên sân với 1 quái thú Phong trên tay", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s25", "name": "Không Thể Tấn Công", "type": "spell", "subType": "Phép Thường", "desc": "Chuyển quái thú tự chọn về thế phòng thủ trong 2 lượt", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s26", "name": "Không Thể Phòng Thủ", "type": "spell", "subType": "Phép Thường", "desc": "Chuyển quái thú tự chọn về thế tấn công trong 2 lượt", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s27", "name": "Đào Thải Quang Học", "type": "spell", "subType": "Phép Thường", "desc": "Khống Chế 1 quái thú khiến lượt đó quái thú đó không thể tấn công", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s28", "name": "Sóng Hấp Dẫn", "type": "spell", "subType": "Phép Thường", "desc": "Mọi quái thú Cấp 5 trở lên không thể tấn công trong 2 lượt tới.", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s29", "name": "Băng Giá Vĩnh Cửu", "type": "spell", "subType": "Phép Nhanh", "desc": "Đóng băng quái vật đối thủ trong 1 lượt", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s30", "name": "Kỷ Định Giá Thường Niên", "type": "spell", "subType": "Phép Thường", "desc": "Khi trên sân có hai quái thú hệ thường hi sinh 2 quái thú đó để, tiêu diệt tất cả quái thú của đối thủ", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}]);
+    CARD_DB.filter(c => ["Giao Long Sương Mù", "Nữ Hoàng Đại Dương", "Thiên Thần Sa Ngã", "Kẻ Chiêu Hồn", "Sói Tuyết", "Tu Sĩ Quang Minh", "Cỗ Máy Tái Chế Hồn", "Đại Pháp Sư Tà Thuật", "Khối Rubik Của Dah", "Kẻ Giả Danh", "Lính Đánh Thuê", "Golem Đất"].includes(c.name)).forEach(c => c.desc = c.desc.replace(' (Hiệu ứng chưa hoạt động)', ''));
+    CARD_DB.push(...[{"id": "n_t0", "name": "Mưa Băng Phản Kích", "type": "trap", "desc": "Khi đối thủ tấn công quái thú Băng: Gắn Ấn Băng lên toàn bộ quái thú đối thủ đang ở thế Tấn Công.", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t1", "name": "Án Tử Hư Không", "type": "trap", "desc": "Trả 1.000 LP khi đối thủ kích hoạt Phép/Bẫy: Vô hiệu hóa, phá hủy chúng", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t2", "name": "Hồi Quang Phản Chiếu", "type": "trap", "desc": "Khi bạn sắp bị thua (LP về 0): Giữ LP ở mức 100,và rút thêm 2 lá", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t3", "name": "Bước Chân Vô Hình", "type": "trap", "desc": "Kích Hoạt trong lượt tấn công của đối phương khiến ta có thể sử dụng quái thú tấn công 1 lần quái thú đối phương", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t4", "name": "Mồi Lửa Bùng Nổ", "type": "trap", "desc": "Khi quái thú hệ lửa bị tiêu diệt, đối thủ sẽ bị dính hiệu ứng thiêu đốt trong 3 lượt,quái thú từ 5 sao trở xuống trừ 200 LP mỗi lượt, 6 sao trở lên trừ 500 LP mỗi lượt", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t5", "name": "Cơn sóng vỗ bờ", "type": "trap", "desc": "Kích Hoạt khi bị tấn công,đẩy quái thú tấn công về tay đối thủ,Nếu quái thú 6 sao trở lên gây thêm -400 LP", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t6", "name": "Tường Thành Kiên Cố", "type": "trap", "desc": "Khi bị tấn công thẳng vào điểm gốc nó sẽ hấp thụ 90% sát thương", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t7", "name": "Cạm Bẫy Khe Nứt", "type": "trap", "desc": "Khi đối thủ kích hoạt Bẫy: Phá hủy 1 bài Sân Đấu của đối thủ (hoặc khóa 1 ô quái thú trong 2 lượt).", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t8", "name": "Dương Đông Kích Tây", "type": "trap", "desc": "Khi đối thủ sắp tiêu diệt quái thú kia chuyển mục tiêu sang quái thú bên cạnh ATK cao hơn để gánh sát thương", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t9", "name": "Bẫy Chân Không", "type": "trap", "desc": "Khi đối thủ dùng Phép Thường: Vô hiệu hóa và cướp lá Phép đó về lại tay mình", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t10", "name": "Phán Quyết Ánh Sáng", "type": "trap", "desc": "Khi đối thủ tấn công quái thú Quang: Vô hiệu hóa đòn đánh và tiêu diệt quái thú tấn công nếu LP bạn ≥ đối thủ.", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t11", "name": "Nhẫn Tái Sinh", "type": "trap", "desc": "Khi một quái thú bị tiêu diệt sẽ quay lại sân ngay lập tức với 50% ATK và DEF,khi là quái thú Hệ Ám quay lại với 100% ATK và DEF", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t12", "name": "Vô Diện", "type": "trap", "desc": "Khi đối thủ triệu hồi quái thú Không xác định hoặc Thường: Tiêu diệt ngay lập tức", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}, {"id": "n_t13", "name": "Cái Giá Lạnh Không Đo Được", "type": "trap", "desc": "Khi quái thú bị Hệ Băng bị tiêu diệt, Quái thú vừa tấn công sẽ bị đóng băng 3 lượt", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#500724\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">🪤</text></svg>"}]);
+    // ==================== BẪY MỚI ====================
+    const other = p => p === 'me' ? 'opp' : 'me';
+    const attackerZone = c => gameState[c.owner].monsters.indexOf(c.attacker);
+    const targetOf = (c, p) => c.defIdx === null ? null : gameState[p].monsters[c.defIdx];
+    const decoyFor = (c, p) => {
+      const t = targetOf(c, p);
+      return t ? gameState[p].monsters.findIndex((m, i) => m && Math.abs(i - c.defIdx) === 1 && m.atk > t.atk) : -1;
+    };
+    // Bẫy lật theo lựa chọn: on = thời điểm, run trả về true nếu chặn hành động
+    const TRAPS = {
+      'Mưa Băng Phản Kích': { on: 'onAttack', can: (c, p) => targetOf(c, p)?.element === 'Băng',
+        run: c => { gameState[c.owner].monsters.forEach(m => { if (m && m.pos === 'ATK' && !m.iceMark) { m.iceMark = true; m.atk = Math.max(0, m.atk - 400); } }); } },
+      'Án Tử Hư Không': { on: 'onSpell', can: (c, p) => gameState[p].lp > 1000, run: (c, p) => { dealDamage(p, 1000); return true; } },
+      'Bước Chân Vô Hình': { on: 'onAttack', can: (c, p) => gameState[p].monsters.some(m => m && m.pos === 'ATK'),
+        run: (c, p) => {
+          const mine = gameState[p].monsters.filter(m => m && m.pos === 'ATK').sort((a, b) => b.atk - a.atk)[0];
+          const i = gameState[c.owner].monsters.findIndex(m => m && getEffectiveAtk(mine, p) > (m.pos === 'ATK' ? getEffectiveAtk(m, c.owner) : getEffectiveDef(m)));
+          if (i < 0) return;
+          const m = gameState[c.owner].monsters[i], diff = m.pos === 'ATK' ? getEffectiveAtk(mine, p) - getEffectiveAtk(m, c.owner) : 0;
+          destroyMonster(c.owner, i); dealDamage(c.owner, diff);
+        } },
+      'Cơn sóng vỗ bờ': { on: 'onAttack', can: c => attackerZone(c) >= 0,
+        run: c => {
+          const m = c.attacker;
+          gameState[c.owner].monsters[attackerZone(c)] = null;
+          if (!m.extra) gameState[c.owner].hand.push(cloneCard(m.id));
+          if (m.level >= 6) dealDamage(c.owner, 400);
+          return true;
+        } },
+      'Tường Thành Kiên Cố': { on: 'onAttack', can: c => c.defIdx === null,
+        run: (c, p) => { dealDamage(p, Math.round(getEffectiveAtk(c.attacker, c.owner) * 0.1)); return true; } },
+      'Dương Đông Kích Tây': { on: 'onAttack', can: (c, p) => decoyFor(c, p) >= 0, run: (c, p) => { c.newDefIdx = decoyFor(c, p); } },
+      'Phán Quyết Ánh Sáng': { on: 'onAttack', can: (c, p) => targetOf(c, p)?.element === 'Quang' && gameState[p].lp >= gameState[c.owner].lp,
+        run: c => { const i = attackerZone(c); if (i >= 0) destroyMonster(c.owner, i); return true; } },
+      'Bẫy Chân Không': { on: 'onSpell', can: c => c.card.subType === 'Phép Thường',
+        run: (c, p) => {
+          setTimeout(() => {
+            const g = gameState[c.owner].grave, i = g.indexOf(c.card);
+            if (i >= 0) { gameState[p].hand.push(g.splice(i, 1)[0]); updateUI(); if (gameState.isOnline) syncOnlineState(); }
+          }, 600);
+          return true;
+        } },
+      'Vô Diện': { on: 'onSummon', can: c => c.monster.element === 'Thường' || c.monster.tribe === 'Không Xác Định' || c.monster.tribe === 'Không xác định',
+        run: c => { destroyMonster(c.owner, c.zoneIdx); return true; } }
+    };
+
+    // Bẫy tự lật khi đủ điều kiện
+    function fireAuto(side, name, run) {
+      const st = gameState[side].st;
+      const i = st.findIndex(c => c && c.name === name && c.setTurn < gameState.turn);
+      if (i < 0) return false;
+      const card = st[i];
+      st[i] = null; gameState[side].grave.push(card);
+      showBanner(`⚡ BẪY: ${name.toUpperCase()}!`, 'purple');
+      run();
+      return true;
+    }
+
+    function trapOnDestroy(m, side) {
+      if (m.element === 'Hỏa') fireAuto(side, 'Mồi Lửa Bùng Nổ', () => gameState[other(side)].burn = 3);
+      if (m.element === 'Băng') fireAuto(side, 'Cái Giá Lạnh Không Đo Được', () => {
+        const a = gameState[other(side)].monsters.find(x => x && x.uid === gameState.lastAttacker);
+        if (a) a.wakeTurn = gameState.turn + 6;
+      });
+      fireAuto(side, 'Nhẫn Tái Sinh', () => {
+        const match = gameState;
+        // đợi xử lý xong trận đánh rồi mới hồi sinh
+        setTimeout(() => {
+          if (gameState !== match || match.over || findZone(side) < 0) return;
+          const g = gameState[side].grave, i = g.indexOf(m);
+          if (i < 0) return;
+          g.splice(i, 1);
+          const card = m.extra ? { ...m } : cloneCard(m.id);
+          if (card.element !== 'Ám') { card.atk = Math.floor(card.atk / 2); card.def = Math.floor(card.def / 2); }
+          placeMonster(side, card); onRevive(); updateUI();
+          if (gameState.isOnline) syncOnlineState();
+        }, 500);
+      });
+    }
+
+    CARD_DB.push(...[{"id": "n_s40", "name": "Liên Kết Máu", "type": "spell", "subType": "Phép Thường", "desc": "Chọn 2 quái thú trên sân đối thủ . Từ giờ nếu 1 con chết, con kia cũng tự động bị tiêu diệt.", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s41", "name": "Xé Toạc Không Gian", "type": "spell", "subType": "Phép Nhanh", "desc": "Chọn 1 quái thú; trục xuất nó khỏi trận đấu cho đến hết 1 lượt sẽ trở lại", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s42", "name": "Cộng Hưởng Ấn Băng", "type": "spell", "subType": "Phép Thường", "desc": "Nếu đối thủ có quái thú bị gắn Ấn Băng, sao chép số Ấn đó sang 1 quái thú khác của họ.", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s43", "name": "Mũi Tên Phá Vỡ", "type": "spell", "subType": "Phép Nhanh", "desc": "Xóa sạch mọi bài Trang Bị và Ấn (Ấn Đá/Băng) trên sân", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s44", "name": "Mồi Lửa Kẻ Cuồng Chiến", "type": "spell", "subType": "Phép Thường", "desc": "Chọn 1 quái thú Hỏa trên sân:Nó nhận thêm +200 ATK cho mỗi lá bài trên cả hai sân đến hết lượt.", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s45", "name": "Màn Sương Che Khuất", "type": "spell", "subType": "Phép Thường", "desc": "Khiến quái thú Hệ Thủy không bị chọn làm mục tiêu trong 2 lượt", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s46", "name": "Chấn Động Phản Lực", "type": "spell", "subType": "Phép Thường", "desc": "Trong lượt này, mọi quái thú Thổ có thể tấn công bằng DEF", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s47", "name": "Gia Cố Khung Sườn", "type": "spell", "subType": "Phép Thường", "desc": "Gắn 1 quái thú Máy Móc ở Mộ làm trang bị cho 1 quái thú Thổ: Nó nhận +500 DEF", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s48", "name": "Đường Hầm Bí Mật", "type": "spell", "subType": "Phép Nhanh", "desc": "Đưa 1 quái thú Thổ từ tay úp xuống sân ở thế Phòng Thủ (không tốn lượt Triệu hồi thường).", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s49", "name": "Nhật Thực Thức Tỉnh", "type": "spell", "subType": "Phép Thường", "desc": "Cho khả năng hiến tế quái thú hệ Quang để triệu hồi quái thú hệ Quang cấp cao dù cho hết lượt triệu hồi", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}, {"id": "n_s50", "name": "Dây Chuyền Ký Sinh", "type": "spell", "subType": "Phép Thường", "desc": "Gắn vào 1 quái thú đối thủ: Khi nó rời sân, bạn được hồi LP bằng nửa ATK gốc của nó.", "isNew": true, "art": "<svg viewBox=\"0 0 100 70\" class=\"w-full h-full\"><rect width=\"100\" height=\"70\" fill=\"#134e4a\"/><text x=\"50\" y=\"47\" font-size=\"34\" text-anchor=\"middle\">📜</text></svg>"}]);
+    CARD_DB.filter(c => c.id.startsWith('n_') && !["Mực đen", "Ác Quỷ Hang Sâu", "Đao Phủ Màn Sương"].includes(c.name)).forEach(c => c.desc = c.desc.replace(' (Hiệu ứng chưa hoạt động)', '').replace('; hiệu ứng chưa hoạt động', ''));
+
+    CARD_DB.push({ id: 'n_s60', name: 'Bom Hẹn Giờ', type: 'spell', subType: 'Phép Thường', isNew: true,
+      desc: 'Gắn lên quái thú của mình, nếu bị diệt thì sẽ phát nổ và tiêu diệt quái thú tấn công.',
+      art: '<svg viewBox="0 0 100 70" class="w-full h-full"><rect width="100" height="70" fill="#134e4a"/><text x="50" y="47" font-size="34" text-anchor="middle">💣</text></svg>' });
+    CARD_DB.push(
+      { id: 'n_s61', name: 'Dòng Chảy Ngược', type: 'spell', subType: 'Phép Nhanh', isNew: true, desc: 'Sàn đấu tạm thời không thể đặt thêm quái thú trong 1 lượt, trừ các quái thú hệ Thủy.' },
+      { id: 'n_s62', name: 'Vòng Vây Địa Chấn', type: 'spell', subType: 'Phép Thường', isNew: true, desc: 'Nếu bạn có quái thú hệ Thổ: Khóa 1 ô Phép/Bẫy của đối thủ trong 3 lượt.' });
+    CARD_DB.filter(c => ['Mực đen', 'Ác Quỷ Hang Sâu', 'Đao Phủ Màn Sương'].includes(c.name)).forEach(c => c.desc = c.desc.replace(' (Hiệu ứng chưa hoạt động)', ''));
+
+    // ==================== HÌNH RIÊNG CHO TỪNG LÁ (theo tên) ====================
+    const ART_BY_NAME = Object.fromEntries('Phượng Hoàng Lửa Thiêng=🦅🔥;Thủy Thần Hamafa=🔱🧜;Hổ Táng=🐅🪨;Lò Phản Ứng Nóng chảy=🏭☢️;Thiên Thần Sa Ngã=👼🖤;Chiến Binh Damat=💂⚔️;Kẻ Đánh Cắp Ánh Sáng=🦹💡;Hỏa Diệm Vương=👹👑;Kẻ Tự Sát=🧨🏃;Phù Thủy Già Cuỗi=🧙📿;Cỗ Máy Tik Tack=⏰⚙️;Vĩ Nhân Cuối Cùng=🧔📜;Cá Mập Săn Mồi=🦈🩸;Tàu Ngầm Hạt Nhân=🚢☢️;Sứa Điện Vực Sâu=🪼⚡;Giao Long Sương Mù=🐉🌫️;Mực đen=🦑🖤;Nữ Hoàng Đại Dương=🧜\u200d♀️👑;Hộ Vệ Đảo San Hô=🪸🛡️;Kiến Trúc Sư Đá Ngầm=👷📐;Rùa Pháo Đài=🐢🏰;Thần Núi=🗻🙏;Golem Đất=🗿🤜;Earth 001=🌍🤖;Đống Cát Bụi=🏜️💨;Cát=⏳🏖️;Bọ Cạp Hầm Mỏ=🦂⛏️;Cỗ Máy Nghiền Nát=🚜💥;Ác Quỷ Hang Sâu=👿🕳️;Địa Long Bọc Thép=🦕🛡️;Chế Tác Viên Thạch Anh=💎🔨;Sát Thủ Gió Lốc=🥷🌪️;Ưng Thần Chớp Nhoáng=🦅⚡;Pháp Sư Giông Tố=🧙\u200d♂️⛈️;Phi Cơ Không Kích=✈️💣;Dực Long Siêu Thanh=🐲💨;Thiên Thần Bão Tố=😇🌀;Sói Tuyết=🐺❄️;Cơn Lốc Cuồng Nộ=🌪️😡;Kỵ Sĩ Chân Không=🏇🌌;Tu Sĩ Quang Minh=🧎✨;Bạch Kim Tinh=🤖⭐;Kỵ Sĩ Nava=🐎🛡️;Chiêu Quang Giả=🕯️🧙;Kỳ Lân Thánh Khiết=🦄✨;Chiến Giáp Ultra Ultimate=🦾🚀;Bù Nhìn Quang Ảnh=🎃🌟;Nữ Thần Tự Do=🗽🕊️;Linh Thú Nhật Thực=🦌🌘;Kẻ Đánh Cắp Mộ=🕵️⚰️;Kẻ Chiêu Hồn=🧟🔮;Bầy Xương Khô=💀🦴;Ký Sinh Trùng=🐛🧠;Đao Phủ Màn Sương=🪓🌫️;Cỗ Máy Tái Chế Hồn=♻️👻;Ma Đoạt Mạng=👻🗡️;Hắc Long Mộ Địa=🐉🪦;Sứ Giả Đêm Đen=🦇🌑;Bóng Ma Lây Nhiễm=👻🦠;Đại Pháp Sư Tà Thuật=🧛📕;Thợ Rèn Tinh Thể=⚒️🧊;Sói Băng Hoang Dã=🐺🧊;Kỵ Sĩ Tuyết Phủ=🛡️☃️;Pháp Sư Băng Tuyết=🧙\u200d♀️❄️;Yeti=🦍🏔️;Nữ Hoàng Băng Giá=👸❄️;Kẻ Giả Danh=🎭❓;Lính Đánh Thuê=🪖💰;Khối Rubik Của Dah=🎲🧩;Hợp Thể Alpha=🧬🅰️;Sói Tuyết Hai Đầu=🐺🐺;Kỵ Sĩ Tinh Vân Nava=🏇🌠;Sứ Giả Đoạt Mệnh=☠️⚖️;Albert Einstein=👨\u200d🔬🧠;Tam Linh Luân Hồi Thú=🐲☯️;Dòng Chảy Ngược=🌊⛔;Vòng Vây Địa Chấn=⛰️🔒;Vùng biển lặng=🌊🌅;Sa Mạc Khô Cằn=🏜️🌵;Tìm Chốn Bình Minh=🌅🕊️;Giao Kèo Quỷ Dữ=😈🤝;Gắn Tay Lửa Đỏ=🥊🔥;Đồng Hồ Cát Vô Cực=⌛♾️;Sóng Hấp Dẫn=🕳️〰️;Liên Kết Máu=🔗🩸;Thanh Gươm Băng Giá=🗡️❄️;Còi Xương Gọi Rồng=📯🐉;Xé Toạc Không Gian=🌀✂️;Cộng Hưởng Ấn Băng=🔔🧊;Mũi Tên Phá Vỡ=🏹💔;Thời Đại Robot=🤖📈;Không Thể Tấn Công=🚫⚔️;Không Thể Phòng Thủ=🚫🛡️;Đào Thải Quang Học=🔦⛓️;Bom Hẹn Giờ=💣⏱️;Mồi Lửa Kẻ Cuồng Chiến=🔥😤;Tro Tàn Tái Sinh=⚱️🐣;Hiến Tế Lửa Thiêng=🛐🔥;Bản Đồ Thủy Triều=🗺️🌊;Màn Sương Che Khuất=🌫️🙈;Lốc Xoáy Cuốn Phẳng=🌪️🏚️;Áp Suất Vực Sâu=🤿⬇️;Chấn Động Phản Lực=💥🌋;Gia Cố Khung Sườn=🔧🏗️;Đường Hầm Bí Mật=🚇🤫;Gió Đổi Chiều=🍃🔁;Song Kiếm Cuồng Phong=⚔️🌪️;Nhật Thực Thức Tỉnh=🌒👁️;Phước Lành Tinh Tú=🌠🙌;Sắc Lệnh Triều Thần=📜👑;Dây Chuyền Ký Sinh=📿🐛;Hồi Ức Bóng Đêm=🌙💭;Băng Giá Vĩnh Cửu=🧊♾️;Kỷ Định Giá Thường Niên=💰📅;Dung Hợp=🧬🌀;Mưa Băng Phản Kích=🌨️↩️;Án Tử Hư Không=⚖️🕳️;Hồi Quang Phản Chiếu=🪞💫;Bước Chân Vô Hình=👣👤;Mồi Lửa Bùng Nổ=🧨🔥;Cơn sóng vỗ bờ=🌊🏖️;Tường Thành Kiên Cố=🏰🧱;Cạm Bẫy Khe Nứt=🕳️⚡;Dương Đông Kích Tây=🧭🔀;Bẫy Chân Không=🫙🌀;Phán Quyết Ánh Sáng=⚖️☀️;Nhẫn Tái Sinh=💍🔄;Vô Diện=😶🎭;Cái Giá Lạnh Không Đo Được=🌡️🥶'.split(';').map(x => x.split('=')));
+    CARD_DB.filter(c => c.id.startsWith('n_')).forEach(c => {
+      const h = [...c.name].reduce((n, ch) => (n * 31 + ch.codePointAt(0)) % 100003, 7);
+      const g = [...new Intl.Segmenter().segment(ART_BY_NAME[c.name] || '✨⭐')].map(x => x.segment);
+      const tone = { 'Hỏa': [0, 70], 'Thủy': [220, 70], 'Thổ': [28, 55], 'Phong': [135, 55], 'Quang': [48, 85], 'Ám': [265, 15], 'Băng': [190, 75], 'Thường': [0, 0] }[c.element];
+      const hue = tone ? tone[0] : (c.type === 'trap' ? 320 : 172), sat = tone ? tone[1] : 55, hue2 = (hue + h % 50) % 360;
+      const shape = [
+        `<circle cx="50" cy="35" r="30"/><circle cx="50" cy="35" r="20"/>`,
+        `<polygon points="50,2 84,35 50,68 16,35"/><polygon points="50,12 74,35 50,58 26,35"/>`,
+        `<path d="M0 55Q25 30 50 55T100 55V70H0Z"/><path d="M0 18Q25 0 50 18T100 18V0H0Z"/>`,
+        `<polygon points="50,0 62,70 38,70"/><polygon points="0,20 100,35 0,50"/>`,
+        `<rect x="22" y="7" width="56" height="56" rx="6" transform="rotate(${h % 45} 50 35)"/>`
+      ][h % 5];
+      c.art = `<svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><rect width="100" height="70" fill="hsl(${hue},${sat}%,${c.element === 'Ám' ? 8 : 18 + h % 12}%)"/><g fill="hsl(${hue2},${sat}%,55%)" fill-opacity="0.3">${shape}</g><text x="46" y="45" font-size="27" text-anchor="middle">${g[0]}</text><text x="70" y="52" font-size="14" text-anchor="middle">${g[1] || ''}</text></svg>`;
+    });
+
+    // ==================== BỘ PHỤ DUNG HỢP (tối đa 3 lá) ====================
+    const fusionCards = () => CARD_DB.filter(c => c.fuse);
+    function sanitizeExtra(ids) {
+      const all = fusionCards().map(c => c.id);
+      return Array.isArray(ids) ? [...new Set(ids)].filter(id => all.includes(id)).slice(0, 3) : all.slice(0, 3);
+    }
+    let editingExtra = [];
+    function renderExtraDeck() {
+      let box = document.getElementById('deck-extra');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'deck-extra';
+        box.className = 'col-span-full rounded-xl border-2 border-fuchsia-500/60 bg-fuchsia-950/30 p-3 space-y-2';
+        const screen = document.getElementById('screen-deckbuilder');
+        screen.insertBefore(box, screen.children[1] || null);
+      }
+      box.innerHTML = `<p class="text-sm font-black text-fuchsia-300">🧬 Bộ Phụ Dung Hợp: ${editingExtra.length}/3 (bấm để chọn, rồi Lưu bộ bài)</p>
+        <p class="text-[11px] text-slate-300">Cần lá phép “Dung Hợp” trong 40 lá chính và đủ nguyên liệu trên sân.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${fusionCards().map(c => `
+          <button type="button" onclick="toggleExtra('${c.id}')" class="rounded-lg border-2 p-1 text-left ${editingExtra.includes(c.id) ? 'border-fuchsia-300 bg-fuchsia-900' : 'border-slate-700 bg-slate-900 opacity-60'}">
+            <span class="block h-16 overflow-hidden rounded">${c.art}</span>
+            <span class="block text-[11px] font-bold">${editingExtra.includes(c.id) ? '✓ ' : ''}${c.name}</span>
+            <span class="block text-[10px] text-amber-300">⭐${c.level} • A:${c.atk} D:${c.def}</span>
+            <span class="block text-[10px] text-slate-300">${c.fuse.join(' + ')}</span>
+          </button>`).join('')}</div>`;
+    }
+    window.toggleExtra = function(id) {
+      if (editingExtra.includes(id)) editingExtra = editingExtra.filter(x => x !== id);
+      else if (editingExtra.length < 3) editingExtra.push(id);
+      else showInfoModal('Bộ Phụ Đã Đủ', 'Chỉ được mang 3 lá dung hợp. Hãy bỏ 1 lá trước.');
+      renderExtraDeck();
+    };
+
+    const freeze = (m, turns = 1) => m.wakeTurn = gameState.turn + turns * 2;
+    const addIce = m => { if (m && !m.ice) { m.ice = true; m.atk = Math.max(0, m.atk - 400); } };
+    const silence = m => { if (m && !m.name.endsWith('🔇')) m.name += ' 🔇'; };
+    const topFoe = side => fieldOf(other(side)).sort((a, b) => b.atk - a.atk)[0];
+    const byName = name => cloneCard(CARD_DB.find(c => c.name === name).id);
+
+    // Hiệu ứng khi triệu hồi (đợt cuối)
+    function lastSummon(m, owner) {
+      if (SKILLS[m.name]) return;
+      const foe = other(owner), me = gameState[owner], op = gameState[foe], mine = fieldOf(owner);
+      const winds = mine.filter(x => x.element === 'Phong');
+      const dropSet = () => { const i = op.st.findIndex(Boolean); if (i >= 0) { op.grave.push(op.st[i]); op.st[i] = null; } return i >= 0; };
+      switch (m.name) {
+        case 'Mực đen': op.inkUntil = gameState.turn + 2; break;
+        case 'Ác Quỷ Hang Sâu': { const i = op.monsters.findIndex((x, k) => !x && !isLocked(foe, k)); if (i >= 0) m.lockZones = [i]; break; }
+        case 'Vĩ Nhân Cuối Cùng': fieldOf(foe).forEach(silence); break;
+        case 'Kiến Trúc Sư Đá Ngầm': { const x = mine[Math.floor(Math.random() * mine.length)]; if (x) x.seal = (x.seal || 0) + 1; break; }
+        case 'Chế Tác Viên Thạch Anh': if (takeRandom(me.grave, c => c.element === 'Thổ' && c.type === 'monster')) m.atk += 300; break;
+        case 'Thiên Thần Bão Tố': {
+          const x = winds.find(c => c !== m);
+          if (x) { destroyMonster(owner, me.monsters.indexOf(x)); winds.filter(c => c !== x).forEach(c => c.attacksLeft++); }
+          break;
+        }
+        case 'Cơn Lốc Cuồng Nộ': m.attacksLeft = Math.min(3, winds.length); break;
+        case 'Pháp Sư Giông Tố': bounceStrongest(foe); break;
+        case 'Phi Cơ Không Kích': if (dropSet()) destroyMonster(owner, me.monsters.indexOf(m)); break;
+        case 'Chiến Giáp Ultra Ultimate': if (me.lp > 1000) { dealDamage(owner, 1000); m.tempAtk += 1000; } break;
+        case 'Thợ Rèn Tinh Thể': addIce(topFoe(owner)); break;
+        case 'Pháp Sư Băng Tuyết': fieldOf(foe).filter(x => x.ice).forEach(x => { x.ice = false; x.atk += 400; dealDamage(foe, 500); }); break;
+        case 'Yeti': fieldOf(foe).forEach(addIce); break;
+        case 'Nữ Hoàng Băng Giá': {
+          const zones = [0, 1, 2, 3, 4].sort((a, b) => !!op.monsters[b] - !!op.monsters[a]).slice(0, 3);
+          zones.forEach(i => op.monsters[i] && destroyMonster(foe, i));
+          m.lockZones = zones;
+          break;
+        }
+        case 'Hợp Thể Alpha': if (new Set(mine.filter(x => x !== m).map(x => x.element)).size >= 3) me.normalSummoned = false; break;
+        case 'Kỵ Sĩ Tinh Vân Nava': for (let i = 0; i < 3; i++) drawCard(gameState, owner, false); break;
+        case 'Tam Linh Luân Hồi Thú': dealDamage(foe, 2000); break;
+        case 'Albert Einstein': dealDamage(foe, Math.floor(op.lp * 0.3)); break;
+      }
+    }
+
+    function lastTurn(m, side, age) {
+      const foe = other(side);
+      if (false && age > 0 && age % 4 === 0) gameState[foe].inkUntil = gameState.turn + 2;
+      if (m.name === 'Ký Sinh Trùng') dealDamage(side, 500);
+      if (age > 0 && age % 6 === 0) {
+      }
+      if (m.name === 'Albert Einstein' && age > 0 && age % 4 === 0 && findZone(side) >= 0)
+        placeMonster(side, takeRandom(gameState[side].deck, c => c.tribe === 'Máy Móc' && c.level <= 5));
+    }
+
+    function lastDestroy(m, side) {
+      const foe = other(side);
+      const killer = gameState[foe].monsters.find(x => x && x.uid === gameState.lastAttacker);
+      if (m.tribe === 'Máy Móc') [...fieldOf('me'), ...fieldOf('opp')].filter(x => x.name === 'Lò Phản Ứng Nóng chảy').forEach(x => x.def += 300);
+      if (killer && m.name === 'Ma Đoạt Mạng') { killer.atk = Math.max(0, killer.atk - 500); killer.def = Math.max(0, killer.def - 600); }
+      if (killer && m.name === 'Bóng Ma Lây Nhiễm') { killer.element = 'Ám'; silence(killer); }
+      if (m.link) { const i = gameState[side].monsters.findIndex(x => x && x.link === m.link); if (i >= 0) { gameState[side].monsters[i].link = null; destroyMonster(side, i); } }
+      if (m.bomb && killer) destroyMonster(foe, gameState[foe].monsters.indexOf(killer));
+      if (m.chain) healLP(m.chain, Math.floor(m.atk / 2));
+      ['me', 'opp'].forEach(p => {
+        if (fieldOf(p).some(x => x.name === 'Sứ Giả Đoạt Mệnh') && gameState[p].usedReaper !== gameState.turn) {
+          const c = takeRandom(gameState[other(p)].hand);
+          if (c) { gameState[other(p)].grave.push(c); gameState[p].usedReaper = gameState.turn; }
+        }
+      });
+    }
+
+    // Hiệu ứng trong giao tranh. Trả về true nếu đòn đánh đã được xử lý xong
+    function battleEffects(b) {
+      const { attacker: a, attSide, defSide } = b;
+      const field = gameState[defSide].monsters;
+      const swapTo = m => { b.defender = m; b.defIdx = field.indexOf(m); };
+      let d = b.defender;
+      if (d) {
+        const guard = field.find(x => x && x.name === 'Thần Núi');
+        if (guard) swapTo(guard);
+        else if (d.name === 'Tàu Ngầm Hạt Nhân' && d.pos === 'DEF') { const o = field.find(x => x && x !== d); if (o) swapTo(o); }
+        d = b.defender;
+      }
+      if (a.name === 'Rùa Pháo Đài') b.atk = a.def;
+      if (!d) return false;
+      const stat = () => d.pos === 'ATK' ? getEffectiveAtk(d, defSide) : getEffectiveDef(d);
+      if (d.hiddenUntil > gameState.turn) return true;
+      if (d.name === 'Cỗ Máy Tik Tack') { fieldOf(attSide).forEach(x => freeze(x)); return true; }
+      if (a.name === 'Thủy Thần Hamafa' && d.element === 'Hỏa') b.atk += 200;
+      if (a.name === 'Kẻ Tự Sát') {
+        if (d.level < 6) { destroyMonster(attSide, b.attIdx); destroyMonster(defSide, b.defIdx); return true; }
+        if (d.level > 6) d.atk = Math.max(0, d.atk - 1000);
+      }
+      if (a.name === 'Sói Tuyết Hai Đầu') { const n = field.find(x => x && x !== d); if (n) n.atk = Math.max(0, n.atk - 200); }
+      if (d.name === 'Kỵ Sĩ Tuyết Phủ') { addIce(a); freeze(a, 2); }
+      if (a.name === 'Sói Băng Hoang Dã' && d.ice) dealDamage(defSide, Math.max(0, b.atk - stat()));
+      if (d.name === 'Dực Long Siêu Thanh' && !d.absorbed) { d.absorbed = true; d.atk += 200; return true; }
+      if (d.name === 'Hổ Táng' && !d.halved && b.atk >= stat()) { d.halved = true; d.atk = Math.floor(d.atk / 2); return true; }
+      if (a.name === 'Cỗ Máy Nghiền Nát' && getEffectiveAtk(d, defSide) < a.def) { destroyMonster(defSide, b.defIdx); return true; }
+      if (d.name === 'Bù Nhìn Quang Ảnh' && b.atk > stat()) { const extra = b.atk - stat(); destroyMonster(defSide, b.defIdx); healLP(defSide, extra); return true; }
+      if (a.name === 'Cá Mập Săn Mồi' && d.pos === 'DEF') dealDamage(defSide, b.atk);
+      return false;
+    }
+
+    function afterAttack(a, side) {
+      const z = gameState[side].monsters.indexOf(a);
+      const ok = c => c.type === 'monster' && c.element === 'Phong' && c.level <= 4;
+      if (z >= 0 && a.name === 'Sát Thủ Gió Lốc' && gameState[side].hand.some(ok)) {
+        const next = takeRandom(gameState[side].hand, ok);
+        gameState[side].monsters[z] = null; gameState[side].hand.push(cloneCard(a.id)); placeMonster(side, next);
+      }
+    }
+
+    function lastSpell(name, side, card) {
+      const foe = other(side), me = gameState[side], mine = fieldOf(side), foes = fieldOf(foe).sort((a, b) => b.atk - a.atk);
+      const best = el => mine.filter(x => x.element === el).sort((a, b) => b.atk - a.atk)[0];
+      switch (name) {
+        case 'Bom Hẹn Giờ': { const m = [...mine].sort((a, b) => a.atk - b.atk).find(x => !x.bomb); return m ? () => m.bomb = true : null; }
+        case 'Dòng Chảy Ngược': return () => ['me', 'opp'].forEach(p => gameState[p].dryUntil = gameState.turn + 2);
+        case 'Vòng Vây Địa Chấn': {
+          const i = gameState[foe].st.findIndex((c, k) => !c);
+          return best('Thổ') && i >= 0 ? () => gameState[foe].stLock = { i, until: gameState.turn + 6 } : null;
+        }
+        case 'Liên Kết Máu': return foes.length >= 2 ? () => { const id = 'L' + Math.random(); foes[0].link = id; foes[1].link = id; } : null;
+        case 'Xé Toạc Không Gian': return foes[0] ? () => {
+          const i = gameState[foe].monsters.indexOf(foes[0]);
+          gameState[foe].monsters[i] = null;
+          (gameState[foe].exile = gameState[foe].exile || []).push({ m: foes[0], back: gameState.turn + 2 });
+        } : null;
+        case 'Cộng Hưởng Ấn Băng': { const t = foes.find(x => !x.ice); return t && foes.some(x => x.ice) ? () => addIce(t) : null; }
+        case 'Mũi Tên Phá Vỡ': return () => [...fieldOf('me'), ...fieldOf('opp')].forEach(x => { if (x.ice) { x.ice = false; x.atk += 400; } x.seal = 0; });
+        case 'Mồi Lửa Kẻ Cuồng Chiến': {
+          const m = best('Hỏa');
+          return m && (() => { m.tempAtk += 200 * ['me', 'opp'].reduce((t, p) => t + fieldOf(p).length + gameState[p].st.filter(Boolean).length, 0); });
+        }
+        case 'Màn Sương Che Khuất': { const l = mine.filter(x => x.element === 'Thủy'); return l.length ? () => l.forEach(x => x.hiddenUntil = gameState.turn + 4) : null; }
+        case 'Chấn Động Phản Lực': { const l = mine.filter(x => x.element === 'Thổ' && x.def > x.atk); return l.length ? () => l.forEach(x => x.tempAtk += x.def - x.atk) : null; }
+        case 'Gia Cố Khung Sườn': {
+          const m = best('Thổ'), ok = c => c.type === 'monster' && c.tribe === 'Máy Móc';
+          return m && me.grave.some(ok) ? () => { takeRandom(me.grave, ok); m.def += 500; } : null;
+        }
+        case 'Đường Hầm Bí Mật': {
+          const ok = c => c.type === 'monster' && c.element === 'Thổ' && c.level <= 4;
+          return findZone(side) >= 0 && me.hand.some(ok) ? () => { const z = findZone(side); placeMonster(side, takeRandom(me.hand, ok)); me.monsters[z].pos = 'DEF'; } : null;
+        }
+        case 'Nhật Thực Thức Tỉnh': return me.normalSummoned && best('Quang') ? () => me.normalSummoned = false : null;
+        case 'Dây Chuyền Ký Sinh': return foes[0] ? () => foes[0].chain = side : null;
+      }
+      return null;
+    }
+
+    // Quái từ 5 sao trở xuống không cần hiến tế
+    CARD_DB.filter(c => c.type === 'monster' && c.level <= 5).forEach(c => c.desc = c.desc.replace(/^Cần hiến tế 1 quái (vật|thú)( để triệu hồi)?\. /, ''));
+    for (const gone of ['s_dark_hole', 't_royal_decree']) {
+      const i = CARD_DB.findIndex(c => c.id === gone);
+      if (i >= 0) CARD_DB.splice(i, 1);
+    }
+    const ONE_COPY = ['s_lightning_strike', 't_aether_barrier', 's_hypnosis', 't_mirror_force', 's_dark_revival'];
+    const maxCopies = id => ONE_COPY.includes(id) ? 1 : 3;
+    // Bỏ lá đã xóa / vượt giới hạn rồi bù cho đủ 40
+    function sanitizeDeck(ids) {
+      const count = {}, out = [];
+      const add = id => {
+        const c = CARD_DB.find(x => x.id === id);
+        if (!c || c.extra || (count[id] || 0) >= maxCopies(id) || out.length >= 40) return;
+        count[id] = (count[id] || 0) + 1; out.push(id);
+      };
+      ids.forEach(add);
+      if (ids.length === 40) CARD_DB.filter(c => c.type === 'monster' && c.level <= 4).forEach(c => { add(c.id); add(c.id); });
+      return out;
+    }
+
+    const findZone = side => freeMon(side);
+    const fieldOf = side => gameState[side].monsters.filter(Boolean);
+    function takeRandom(list, test = () => true) {
+      const ok = list.filter(test);
+      if (!ok.length) return null;
+      const c = ok[Math.floor(Math.random() * ok.length)];
+      return list.splice(list.indexOf(c), 1)[0];
+    }
+    function placeMonster(side, card) {
+      const z = freeMon(side, card);
+      if (z < 0 || !card) return false;
+      gameState[side].monsters[z] = { ...card, pos: 'ATK', canAttack: true, attacksLeft: 1, tempAtk: 0, tempDef: 0, summonTurn: gameState.turn, wakeTurn: gameState.turn };
+      return true;
+    }
+
+    function bounceStrongest(side) {
+      const x = fieldOf(side).sort((a, b) => b.atk - a.atk)[0];
+      if (!x) return;
+      gameState[side].monsters[gameState[side].monsters.indexOf(x)] = null;
+      if (!x.extra) gameState[side].hand.push(cloneCard(x.id));
+    }
+
+    function newSummonEffect(m, owner) {
+      if (SKILLS[m.name]) return;
+      const foe = owner === 'me' ? 'opp' : 'me', me = gameState[owner], op = gameState[foe];
+      const others = () => [...fieldOf('me'), ...fieldOf('opp')].filter(x => x !== m);
+      switch (m.name) {
+        case 'Giao Long Sương Mù': fieldOf(foe).sort((a, b) => b.atk - a.atk).slice(0, 2).forEach(x => x.pos = 'DEF'); break;
+        case 'Nữ Hoàng Đại Dương': bounceStrongest(foe); break;
+        case 'Cỗ Máy Tái Chế Hồn': {
+          const ok = x => x.type === 'monster' && x.element === 'Ám' && x.level === 6;
+          const z = me.monsters.findIndex(x => x && x !== m);
+          if (z >= 0 && me.deck.some(ok)) { destroyMonster(owner, z); me.hand.push(takeRandom(me.deck, ok)); }
+          break;
+        }
+        case 'Đại Pháp Sư Tà Thuật': fieldOf(foe).filter(x => x.element === 'Ám').forEach(() => drawCard(gameState, owner, false)); break;
+        case 'Kẻ Giả Danh': {
+          const x = fieldOf(foe).filter(c => c.level <= 5).sort((a, b) => b.atk - a.atk)[0];
+          if (x) Object.assign(m, { atk: x.atk, def: x.def, element: x.element, tribe: x.tribe });
+          break;
+        }
+        case 'Lính Đánh Thuê': { const x = fieldOf(owner).find(c => c !== m); if (x) m.element = x.element; break; }
+        case 'Phượng Hoàng Lửa Thiêng': fieldOf(foe).forEach(x => x.atk = Math.max(0, x.atk - 100)); break;
+        case 'Kỵ Sĩ Chân Không': { const c = takeRandom(op.hand); if (c) op.grave.push(c); break; }
+        case 'Kẻ Đánh Cắp Ánh Sáng': { const c = takeRandom(op.hand); if (c) me.hand.push(c); break; }
+        case 'Kẻ Đánh Cắp Mộ': { const c = takeRandom(op.grave, x => x.type === 'monster'); if (c) me.grave.push(c); break; }
+        case 'Chiêu Quang Giả':
+          if (me.lp > op.lp) { drawCard(gameState, owner, false); drawCard(gameState, owner, false); const c = takeRandom(me.hand); if (c) me.grave.push(c); }
+          break;
+        case 'Kỳ Lân Thánh Khiết': dealDamage(foe, 1000); break;
+        case 'Bọ Cạp Hầm Mỏ': {
+          const i = op.st.findIndex(Boolean);
+          if (i < 0) break;
+          const c = op.st[i]; op.st[i] = null; op.grave.push(c);
+          const earth = fieldOf(owner).find(x => x.element === 'Thổ');
+          if (c.type === 'trap' && earth) earth.def += 800;
+          break;
+        }
+        case 'Hỏa Diệm Vương': others().forEach(x => x.def = Math.floor(x.def / 2)); break;
+        case 'Earth 001': fieldOf(owner).filter(x => x !== m).forEach(x => x.def += 1000); fieldOf(foe).forEach(x => x.def = 0); break;
+        case 'Nữ Thần Tự Do': if (me.lp < 5000) healLP(owner, 2000); break;
+        case 'Ưng Thần Chớp Nhoáng': m.attacksLeft = 2; break;
+      }
+    }
+
+    function newTurnEffects(side) {
+      gameState[side].exile = (gameState[side].exile || []).filter(e => !(gameState.turn >= e.back && placeMonster(side, e.m)));
+      if (gameState[side].burn > 0) {
+        gameState[side].burn--;
+        dealDamage(side, fieldOf(side).reduce((t, m) => t + (m.level >= 6 ? 500 : 200), 0));
+      }
+      const foe = side === 'me' ? 'opp' : 'me';
+      fieldOf(side).forEach(m => {
+        const age = gameState.turn - m.summonTurn, zone = gameState[side].monsters.indexOf(m);
+        const summonByName = name => placeMonster(side, cloneCard(CARD_DB.find(c => c.name === name).id));
+        if (zone < 0) return;
+        lastTurn(m, side, age);
+        if (m.name === 'Thiên Thần Sa Ngã' && age >= 4) {
+          destroyMonster(side, zone);
+          const zones = gameState[foe].monsters.map((x, i) => x ? i : -1).filter(i => i >= 0);
+          if (zones.length) destroyMonster(foe, zones[Math.floor(Math.random() * zones.length)]);
+        }
+        if (m.name === 'Kẻ Chiêu Hồn' && age > 0 && age % 4 === 0) summonByName('Bầy Xương Khô');
+        if (m.name === 'Sói Tuyết' && age >= 4 && !m.called) { m.called = true; summonByName('Sói Tuyết'); }
+        if (false && age > 0 && age % 6 === 0) fieldOf(foe).forEach(x => { x.atk = Math.max(0, x.atk - 200); x.def = Math.max(0, x.def - 200); });
+        if (m.name === 'Khối Rubik Của Dah' && age % 4 === 0) {
+          if (Math.random() < 0.6) drawCard(gameState, side, false); else destroyMonster(side, zone);
+        }
+        if (m.name === 'Chiến Binh Damat') { m.atk += 100; m.def += 100; }
+        if (m.name === 'Linh Thú Nhật Thực') healLP(side, 500);
+        if (m.name === 'Phù Thủy Già Cuỗi') dealDamage(foe, 300);
+        if (m.name === 'Ưng Thần Chớp Nhoáng') m.attacksLeft = 2;
+      });
+    }
+
+    function newDestroyEffect(m, side) {
+      const foe = side === 'me' ? 'opp' : 'me';
+      if (m.name === 'Đống Cát Bụi') placeMonster(side, CARD_DB.find(c => c.name === 'Cát') && cloneCard(CARD_DB.find(c => c.name === 'Cát').id));
+      if (m.name === 'Kỵ Sĩ Nava') healLP(side, 1000);
+      if (m.name === 'Sứa Điện Vực Sâu') {
+        const i = gameState[foe].monsters.findIndex(Boolean);
+        if (i >= 0) { const x = gameState[foe].monsters[i]; gameState[foe].monsters[i] = null; gameState[foe].hand.push(cloneCard(x.id)); }
+      }
+    }
+
+    function newStatBonus(m, side, stat) {
+      let v = 0;
+      const graves = [...gameState.me.grave, ...gameState.opp.grave];
+      if (stat === 'atk') {
+        if (m.element === 'Ám') v += 300 * fieldOf(side).filter(x => x.name === 'Sứ Giả Đêm Đen').length;
+        if (m.name === 'Hắc Long Mộ Địa') v += 100 * graves.filter(x => x.element === 'Ám').length;
+        if (m.name === 'Địa Long Bọc Thép') v += 200 * gameState[side].grave.filter(x => x.element === 'Thổ').length;
+        if (gameState.fieldSpell?.name === 'Vùng biển lặng' && m.element === 'Thủy') v += 400;
+        if (m.name === 'Sói Tuyết' && fieldOf(side).filter(x => x.name === 'Sói Tuyết').length >= 2) v += 200;
+      } else {
+        if (m.name === 'Hộ Vệ Đảo San Hô' && fieldOf(side).some(x => x !== m && x.element === 'Thủy')) v += 200;
+        if (gameState.fieldSpell?.name === 'Sa Mạc Khô Cằn') {
+          if (m.element === 'Thổ') v += 400;
+          if (!fieldOf(gameState.fieldOwner || 'me').includes(m)) v -= 400;
+        }
+      }
+      return v;
+    }
+
+    // Tìm công thức Dung Hợp từ quái trên sân
+    function findFusion(side) {
+      for (const f of fusionCards().filter(c => gameState[side].extra?.includes(c.id))) {
+        const zones = [];
+        for (const need of f.fuse) {
+          const z = gameState[side].monsters.findIndex((m, i) => m && !zones.includes(i) && m.name === need);
+          if (z >= 0) zones.push(z);
+        }
+        if (zones.length === f.fuse.length) return { f, zones };
+      }
+      return null;
+    }
+
+    // Lá Phép mới: trả về hàm thực hiện, hoặc null nếu chưa đủ điều kiện
+    function newSpell(card, side) {
+      const foe = side === 'me' ? 'opp' : 'me', me = gameState[side], op = gameState[foe];
+      const mine = fieldOf(side), best = test => mine.filter(test).sort((a, b) => b.atk - a.atk)[0];
+      const draw = test => () => { const c = takeRandom(me.deck, test); me.hand.push(c); };
+      const field = () => () => { gameState.fieldSpell = card; gameState.fieldOwner = side; };
+      switch (card.name) {
+        case 'Tìm Chốn Bình Minh': return () => { healLP('me', 1000); healLP('opp', 1000); };
+        case 'Gắn Tay Lửa Đỏ': { const m = best(x => x.element === 'Hỏa'); return m && (() => m.atk += 400); }
+        case 'Thanh Gươm Băng Giá': { const m = best(x => x.element === 'Băng'); return m && (() => m.atk += 400); }
+        case 'Thời Đại Robot': { const l = mine.filter(x => x.tribe === 'Máy Móc'); return l.length ? () => l.forEach(x => x.atk += Math.round(x.atk * 0.3)) : null; }
+        case 'Đồng Hồ Cát Vô Cực': return () => ['me', 'opp'].forEach(p => {
+          const s = gameState[p];
+          s.deck.push(...s.hand.splice(0), ...s.grave.splice(0).filter(c => !c.extra).map(c => cloneCard(c.id)));
+          s.deck.sort(() => Math.random() - 0.5);
+          for (let i = 0; i < 5; i++) drawCard(gameState, p, false);
+        });
+        case 'Lốc Xoáy Cuốn Phẳng': return () => ['me', 'opp'].forEach(p => gameState[p].monsters.forEach((m, i) => {
+          if (m && m.element !== 'Thủy' && m.atk <= 1900) { gameState[p].monsters[i] = null; if (!m.extra) gameState[p].hand.push(cloneCard(m.id)); }
+        }));
+        case 'Áp Suất Vực Sâu': return () => [...fieldOf('me'), ...fieldOf('opp')].filter(x => x.element !== 'Thủy').forEach(x => { x.atk = Math.round(x.atk * 0.8); x.def = Math.round(x.def * 0.8); });
+        case 'Còi Xương Gọi Rồng': {
+          const ok = x => x.type === 'monster' && x.tribe === 'Rồng' && x.level <= 5;
+          return findZone(side) >= 0 && me.deck.some(ok) ? () => placeMonster(side, takeRandom(me.deck, ok)) : null;
+        }
+        case 'Bản Đồ Thủy Triều': { const ok = x => x.element === 'Thủy' && x.level >= 6; return me.deck.some(ok) ? draw(ok) : null; }
+        case 'Hiến Tế Lửa Thiêng': {
+          const i = me.monsters.findIndex(x => x && x.element === 'Hỏa');
+          return i < 0 ? null : () => { const d = Math.floor(me.monsters[i].atk / 2); destroyMonster(side, i); dealDamage(foe, d); drawCard(gameState, side, false); };
+        }
+        case 'Phước Lành Tinh Tú': { const m = best(x => x.element === 'Quang'), v = Math.min(1000, Math.floor((me.lp - op.lp) / 4)); return m && v > 0 ? () => m.atk += v : null; }
+        case 'Song Kiếm Cuồng Phong': { const m = best(x => x.element === 'Phong' && x.attacksLeft < 2); return m && (() => m.attacksLeft += 1); }
+        case 'Dung Hợp': {
+          const r = findFusion(side);
+          return r && (() => { me.extra.splice(me.extra.indexOf(r.f.id), 1); r.zones.forEach(z => { me.grave.push(me.monsters[z]); me.monsters[z] = null; }); placeMonster(side, cloneCard(r.f.id)); });
+        }
+        case 'Giao Kèo Quỷ Dữ': {
+          const top = me.deck.filter(c => c.type === 'monster').sort((a, b) => b.atk - a.atk)[0];
+          return top && me.lp > 1000 ? () => { me.hand.push(me.deck.splice(me.deck.indexOf(top), 1)[0]); dealDamage(side, 1000); } : null;
+        }
+        case 'Sắc Lệnh Triều Thần': {
+          const ok = c => c.id === 'm_royal_servant';
+          if (!mine.some(c => c.id === 'm_immortal_king') || findZone(side) < 0 || ![...me.deck, ...me.grave].some(ok)) return null;
+          return () => { for (let i = 0; i < 2 && findZone(side) >= 0; i++) placeMonster(side, takeRandom(me.deck, ok) || takeRandom(me.grave, ok)); };
+        }
+        case 'Hồi Ức Bóng Đêm': {
+          const ok = c => c.type === 'monster' && c.element === 'Ám' && c.level <= 5;
+          return findZone(side) >= 0 && me.grave.some(ok) ? () => (placeMonster(side, takeRandom(me.grave, ok)), onRevive()) : null;
+        }
+        case 'Tro Tàn Tái Sinh': {
+          const ok = c => c.type === 'monster' && c.element === 'Hỏa';
+          return me.grave.some(ok) ? () => {
+            const c = takeRandom(me.grave, ok); me.deck.push(cloneCard(c.id)); me.deck.sort(() => Math.random() - 0.5);
+            if (['Rồng', 'Thần Thú'].includes(c.tribe) && findZone(side) >= 0) placeMonster(side, takeRandom(me.hand, x => ok(x) && x.level <= 4));
+          } : null;
+        }
+        case 'Gió Đổi Chiều': {
+          const wind = c => c && c.type === 'monster' && c.element === 'Phong';
+          const z = me.monsters.findIndex(wind);
+          return z >= 0 && me.hand.some(c => wind(c) && c.level <= 4) ? () => {
+            const next = takeRandom(me.hand, c => wind(c) && c.level <= 4), old = me.monsters[z];
+            me.monsters[z] = null; if (!old.extra) me.hand.push(cloneCard(old.id)); placeMonster(side, next);
+          } : null;
+        }
+        case 'Không Thể Tấn Công': case 'Không Thể Phòng Thủ': {
+          const pos = card.name === 'Không Thể Tấn Công' ? 'DEF' : 'ATK';
+          const m = fieldOf(foe).filter(x => x.pos !== pos).sort((a, b) => b.atk - a.atk)[0];
+          return m && (() => m.pos = pos);
+        }
+        case 'Đào Thải Quang Học': case 'Băng Giá Vĩnh Cửu': {
+          const m = fieldOf(foe).sort((a, b) => b.atk - a.atk)[0];
+          return m && (() => m.wakeTurn = gameState.turn + 2);
+        }
+        case 'Sóng Hấp Dẫn': {
+          const big = [...fieldOf('me'), ...fieldOf('opp')].filter(x => x.level >= 5);
+          return big.length ? () => big.forEach(x => x.wakeTurn = gameState.turn + 4) : null;
+        }
+        case 'Kỷ Định Giá Thường Niên': {
+          const zones = me.monsters.map((x, i) => x && x.element === 'Thường' ? i : -1).filter(i => i >= 0);
+          return zones.length >= 2 && fieldOf(foe).length ? () => {
+            zones.slice(0, 2).forEach(i => destroyMonster(side, i));
+            gameState[foe].monsters.forEach((x, i) => x && destroyMonster(foe, i));
+          } : null;
+        }
+        case 'Sa Mạc Khô Cằn': case 'Vùng biển lặng': return field();
+      }
+      return lastSpell(card.name, side, card);
+    }
+
+    function isLocked(side, i) {
+      return gameState[side === 'me' ? 'opp' : 'me'].monsters.some(m => m?.lockZones?.includes(i));
+    }
+    function freeMon(side, card) {
+      const dry = gameState[side].dryUntil > gameState.turn && card?.element !== 'Thủy';
+      return dry ? -1 : gameState[side].monsters.findIndex((m, i) => !m && !isLocked(side, i));
+    }
+    function freeSt(side) {
+      const lock = gameState[side].stLock;
+      return gameState[side].st.findIndex((c, i) => !c && !(lock && lock.i === i && lock.until > gameState.turn));
+    }
+    // Đao Phủ: mỗi lần có quái hồi sinh thì phá 1 lá của đối thủ
+    function onRevive() {
+      ['me', 'opp'].forEach(side => {
+        if (!gameState[side].monsters.some(m => m?.name === 'Đao Phủ Màn Sương')) return;
+        const foe = side === 'me' ? 'opp' : 'me', f = gameState[foe];
+        const z = f.monsters.findIndex(Boolean), t = f.st.findIndex(Boolean);
+        if (z >= 0) destroyMonster(foe, z);
+        else if (t >= 0) { f.grave.push(f.st[t]); f.st[t] = null; }
+      });
+    }
+
     function cloneCard(cardId) {
       const base = CARD_DB.find(c => c.id === cardId) || CARD_DB[0];
       return JSON.parse(JSON.stringify(base));
     }
 
     function build40CardDeck(deckIds) {
-      const ids = (Array.isArray(deckIds) && deckIds.length === 40) ? deckIds : DEFAULT_DECK_40;
+      const ids = sanitizeDeck((Array.isArray(deckIds) && deckIds.length === 40) ? deckIds : DEFAULT_DECK_40);
       const deck = ids.map(id => cloneCard(id));
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -2333,6 +2919,8 @@
         }
       };
 
+      state.me.extra = sanitizeExtra(playerProfile.extraDeck);
+      state.opp.extra = sanitizeExtra(onlineOpts?.oppExtra);
       for (let i = 0; i < 4; i++) {
         drawCard(state, 'me', false, false);
         drawCard(state, 'opp', false, false);
@@ -2460,6 +3048,7 @@
       if (!monster) return 0;
       let atk = (isRule('reverse') ? monster.def : monster.atk) + (monster.tempAtk || 0);
       if (!gameState) return Math.max(0, atk);
+      atk += newStatBonus(monster, side, 'atk');
       if (gameState.fieldSpell && gameState.fieldSpell.id === 's_field_lava' && monster.element === 'Hỏa') atk += 400;
 
       // Vị Vua Bất Tử: +200 ATK for each Đầy Tớ Nhà Vua on the owner's field
@@ -2474,10 +3063,15 @@
       if (!monster) return 0;
       let def = (isRule('reverse') ? monster.atk : monster.def) + (monster.tempDef || 0);
       if (!gameState) return Math.max(0, def);
+      def += newStatBonus(monster, gameState.me.monsters.includes(monster) ? 'me' : 'opp', 'def');
       return Math.max(0, def);
     }
 
     function dealDamage(side, amount) {
+      if (!gameState.over && amount >= gameState[side].lp && fireAuto(side, 'Hồi Quang Phản Chiếu', () => {
+        gameState[side].lp = 100;
+        drawCard(gameState, side, false); drawCard(gameState, side, false);
+      })) return;
       if (amount <= 0 || gameState.over) return;
       gameState[side].lp = Math.max(0, gameState[side].lp - amount);
       playSfx('damage');
@@ -2491,19 +3085,25 @@
     function healLP(side, amount) {
       if (amount <= 0 || gameState.over) return;
       gameState[side].lp += amount;
+      if (fieldOf(side).some(m => m.name === 'Tu Sĩ Quang Minh')) dealDamage(side === 'me' ? 'opp' : 'me', Math.floor(amount / 2));
       playSfx('buff');
       showFloatingDamage(side, amount, true);
       if (side === 'me') updateCriticalAlertState(gameState.me.lp);
     }
 
-    function spellProof(m) { return m.id === 'm_iron_guardian' && m.pos === 'DEF'; }
+    function spellProof(m) { return (m.id === 'm_iron_guardian' && m.pos === 'DEF') || m.name === 'Phù Thủy Già Cuỗi' || m.name === 'Cỗ Máy Nghiền Nát' ||
+        (m.name === 'Bạch Kim Tinh' && gameState && ['me', 'opp'].some(p => gameState[p].monsters.includes(m) && gameState[p].lp >= 5000)); }
     function canBolt(m) { return !!m && m.level < 6 && !spellProof(m); }
 
     function destroyMonster(side, zoneIdx) {
       const m = gameState[side].monsters[zoneIdx];
       if (!m) return;
       gameState[side].grave.push(m);
+      if (m && m.seal > 0) { m.seal--; showBanner('🪨 ẤN ĐÁ CHẶN ĐÒN!', 'cyan'); return; }
       gameState[side].monsters[zoneIdx] = null;
+      newDestroyEffect(m, side);
+      trapOnDestroy(m, side);
+      lastDestroy(m, side);
 
       if (m.id === 'm_crystal_fairy') {
         drawCard(gameState, side, true);
@@ -2726,6 +3326,7 @@
         guestUid: auth.currentUser.uid,
         guestId: currentAccountKey,
         guestDeck: playerProfile.customDeck,
+        guestExtra: sanitizeExtra(playerProfile.extraDeck),
         guestName: playerProfile.name,
         guestAvatar: playerProfile.avatar,
         guestBadge: playerProfile.equippedBadge || null
@@ -2750,7 +3351,8 @@
             oppName: data.guestName || 'Đối Thủ',
             oppAvatar: data.guestAvatar || '⚔️',
             oppBadge: data.guestBadge || null,
-            oppDeck: data.guestDeck
+            oppDeck: data.guestDeck,
+            oppExtra: data.guestExtra
           });
           showScreen('duel');
           updateUI();
@@ -2851,7 +3453,7 @@
       btns.innerHTML = '';
 
       if (card.type === 'monster') {
-        const reqTributes = card.level >= 7 ? 2 : (card.level >= 5 ? 1 : 0);
+        const reqTributes = card.level >= 7 ? 2 : (card.level >= 6 ? 1 : 0);
         const currentMons = gameState.me.monsters.filter(Boolean).length;
         const canFreeMech = (card.id === 'm_mech_striker' && currentMons === 0);
 
@@ -2918,6 +3520,13 @@
         return;
       }
 
+      if (card.id.startsWith('n_s') && mode === 'ACTIVATE' && !newSpell(card, 'me')) {
+        setHint(card.name === 'Dung Hợp'
+          ? 'Chưa đủ nguyên liệu. Bộ phụ của bạn: ' + fusionCards().filter(c => gameState.me.extra?.includes(c.id)).map(c => `${c.name} = ${c.fuse.join(' + ')}`).join(' | ')
+          : 'Chưa đủ điều kiện để dùng lá này.');
+        return;
+      }
+
       // Special interactive picker for Hoán Đổi Thẻ Bài
       if (card.id === 's_card_exchange' && mode === 'ACTIVATE') {
         if (gameState.me.hand.length <= 1 || gameState.opp.hand.length === 0) {
@@ -2929,24 +3538,18 @@
       }
 
       if (card.type === 'monster') {
-        const reqTributes = card.level >= 7 ? 2 : (card.level >= 5 ? 1 : 0);
+        const reqTributes = card.level >= 7 ? 2 : (card.level >= 6 ? 1 : 0);
         const currentMons = gameState.me.monsters.filter(Boolean).length;
         const canFreeMech = (card.id === 'm_mech_striker' && currentMons === 0);
 
         if (gameState.me.normalSummoned && !canFreeMech) return;
         if (currentMons < reqTributes) return;
 
-        for (let t = 0; t < reqTributes; t++) {
-          let lowestIdx = -1;
-          let lowestAtk = 999999;
-          gameState.me.monsters.forEach((m, i) => {
-            if (m && m.atk < lowestAtk) { lowestAtk = m.atk; lowestIdx = i; }
-          });
-          if (lowestIdx !== -1) destroyMonster('me', lowestIdx);
-        }
+        (pendingTribute || []).forEach(m => destroyMonster('me', gameState.me.monsters.indexOf(m)));
+        pendingTribute = null;
 
-        const emptyZone = gameState.me.monsters.findIndex(z => z === null);
-        if (emptyZone === -1) { setHint('Sân quái vật đã đầy (tối đa 5 ô)!'); return; }
+        const emptyZone = freeMon('me', card);
+        if (emptyZone === -1) { setHint('Không triệu hồi được: sân đầy, ô bị khóa hoặc Dòng Chảy Ngược đang chặn (chỉ hệ Thủy).'); return; }
 
         gameState.me.hand.splice(handIdx, 1);
         if (!canFreeMech) gameState.me.normalSummoned = true;
@@ -2999,7 +3602,7 @@
           if (gameState.isOnline) syncOnlineState();
         });
       } else if (mode === 'SET') {
-        const emptyST = gameState.me.st.findIndex(z => z === null);
+        const emptyST = freeSt('me');
         if (emptyST === -1) { setHint('Hàng Phép/Bẫy đã đầy (tối đa 5 ô)!'); return; }
         gameState.me.hand.splice(handIdx, 1);
         gameState.me.st[emptyST] = { ...card, setTurn: gameState.turn };
@@ -3080,6 +3683,7 @@
           gameState.opp.hand.push(chosenCard);
           showBanner(`🔄 ĐÃ ĐỔI [${chosenCard.name}] LẤY [${oppCard.name}]!`, 'cyan');
         }
+        afterAttack(attacker, attSide);
         updateUI();
         if (gameState.isOnline) syncOnlineState();
       });
@@ -3087,6 +3691,8 @@
 
     function triggerOnSummonEffect(monster, owner) {
       const enemy = owner === 'me' ? 'opp' : 'me';
+      newSummonEffect(monster, owner);
+      lastSummon(monster, owner);
 
       if (monster.id === 'm_winter_warrior') {
         gameState[enemy].frozenTurns = 1;
@@ -3135,6 +3741,7 @@
     }
 
     function resolveSpellEffect(card, owner) {
+      if (card.id.startsWith('n_s')) { newSpell(card, arguments[1])?.(); return; }
       const enemy = owner === 'me' ? 'opp' : 'me';
       if (card.id === 's_freezing_winter') {
         // Mùa đông giá lạnh: -200 ATK and -100 DEF to all monsters except Hệ Băng
@@ -3173,7 +3780,7 @@
       } else if (card.id === 's_hypnosis') {
         // Thôi miên: Steal 1 enemy monster of level <= 5
         const targetIdx = gameState[enemy].monsters.findIndex(m => m && m.level <= 5);
-        const freeSlot = gameState[owner].monsters.findIndex(z => z === null);
+        const freeSlot = freeMon(owner);
         if (targetIdx !== -1 && freeSlot !== -1) {
           const stolen = gameState[enemy].monsters[targetIdx];
           gameState[enemy].monsters[targetIdx] = null;
@@ -3205,7 +3812,7 @@
           if (gameState.opp.monsters[i] && !spellProof(gameState.opp.monsters[i])) destroyMonster('opp', i);
         }
       } else if (card.id === 's_dark_revival') {
-        const emptyZone = gameState[owner].monsters.findIndex(z => z === null);
+        const emptyZone = freeMon(owner);
         if (emptyZone !== -1) {
           let bestGraveIdx = -1, bestAtk = -1;
           gameState[owner].grave.forEach((c, i) => {
@@ -3218,6 +3825,7 @@
             };
             playSfx('summon');
             if (isRule('toll')) dealDamage(owner, 500);
+            onRevive();
           }
         }
       } else if (card.id === 's_quick_shield') {
@@ -3246,6 +3854,8 @@
       const validCards = [];
       gameState[responder].st.forEach((c, idx) => {
         if (!c || c.setTurn >= gameState.turn) return;
+        const extra = TRAPS[c.name];
+        if (extra && extra.on === triggerType && extra.can(context, responder)) validCards.push({ card: c, idx });
         if (triggerType === 'onAttack') {
           if (c.id === 't_mirror_force' || c.id === 't_aether_barrier' || c.id === 's_quick_shield') validCards.push({ card: c, idx });
           // Cán Cân Quyền Lực: Opponent has >2 monsters (>=3) and responder has only 1 monster
@@ -3315,13 +3925,17 @@
 
     function triggerTrapCard(responder, stIdx, triggerType, context, onComplete) {
       const card = gameState[responder].st[stIdx];
+      if (!card) return;
       gameState[responder].st[stIdx] = null;
       gameState[responder].grave.push(card);
       triggerTrapDramaticEffect();
       showBanner(`⚡ PHẢN KÍCH: ${card.name.toUpperCase()}!`, 'purple');
 
       let negated = false;
-      if (card.id === 't_mirror_force') {
+      fireAuto(other(responder), 'Cạm Bẫy Khe Nứt', () => { if (gameState.fieldSpell) gameState.fieldSpell = null; });
+      if (TRAPS[card.name]) {
+        negated = !!TRAPS[card.name].run(context, responder);
+      } else if (card.id === 't_mirror_force') {
         const attackerSide = context.owner;
         gameState[attackerSide].monsters.forEach((m, i) => {
           if (m && m.pos === 'ATK') destroyMonster(attackerSide, i);
@@ -3425,7 +4039,11 @@
       if (attacker.attacksLeft <= 0) attacker.canAttack = false;
       playSfx('attack');
 
-      checkChainWindow('onAttack', { attacker, owner: attSide }, (negated) => {
+      attacker.uid = attacker.uid || Math.random().toString(36).slice(2);
+      gameState.lastAttacker = attacker.uid;
+      const ctx = { attacker, owner: attSide, defIdx };
+      checkChainWindow('onAttack', ctx, (negated) => {
+        if (ctx.newDefIdx !== undefined) defIdx = ctx.newDefIdx;
         if (negated || !gameState[attSide].monsters[attIdx]) {
           updateUI();
           if (gameState.isOnline) syncOnlineState();
@@ -3451,7 +4069,12 @@
           showBanner('🔧 THỢ CHẾ TẠO KHẮC CHẾ MÁY MÓC (+500 ATK)!', 'gold');
         }
 
-        if (!defender) {
+        const b = { attacker, attSide, attIdx, defSide, defIdx, defender, atk: atkVal };
+        const handled = battleEffects(b);
+        ({ defender, defIdx, atk: atkVal } = b);
+        if (handled) {
+          // hiệu ứng đã giải quyết đòn đánh
+        } else if (!defender) {
           dealDamage(defSide, atkVal);
         } else {
           let defOppAtk = getEffectiveAtk(defender, defSide);
@@ -3505,6 +4128,8 @@
     }
 
     function processStartOfTurnEffects(side) {
+      newTurnEffects(side);
+      if (gameState.over) return;
       const p = gameState[side];
       p.normalSummoned = false;
       p.monsters.forEach(m => {
@@ -3521,7 +4146,7 @@
         if (m && m.id === 'm_immortal_king') {
           const turnsAlive = gameState.turn - (m.summonTurn || 1);
           if (turnsAlive > 0 && turnsAlive % 2 === 0) {
-            const emptySlot = p.monsters.findIndex(z => z === null);
+            const emptySlot = freeMon(p === gameState.me ? 'me' : 'opp');
             const servantDeckIdx = p.deck.findIndex(c => c.id === 'm_royal_servant');
             if (emptySlot !== -1 && servantDeckIdx !== -1) {
               const servantCard = p.deck.splice(servantDeckIdx, 1)[0];
@@ -3604,14 +4229,15 @@
       }, ms);
     }
 
-    const tributeCost = c => c.level >= 7 ? 2 : (c.level >= 5 ? 1 : 0);
+    const tributeCost = c => c.level >= 7 ? 2 : (c.level >= 6 ? 1 : 0);
     const monsOf = side => gameState[side].monsters.filter(Boolean);
     const atkSum = side => monsOf(side).filter(m => !spellProof(m)).reduce((t, m) => t + getEffectiveAtk(m, side), 0);
     const strongestFoe = () => Math.max(0, ...monsOf('me').map(m => getEffectiveAtk(m, 'me')));
 
     function wantsSpell(c, level) {
       const ai = gameState.opp, me = gameState.me;
-      const free = ai.monsters.includes(null);
+      const free = freeMon('opp') >= 0;
+      if (c.id.startsWith('n_s')) return !!newSpell(c, 'opp');
       if (c.id === 's_lightning_strike') return me.monsters.some(m => canBolt(m) && (level !== 'expert' || m.atk >= 1400 || monsOf('opp').length));
       if (c.id === 's_hypnosis') return free && me.monsters.some(m => m && m.level <= 5);
       if (c.id === 's_dark_revival') return free && ai.grave.some(g => g.type === 'monster' && g.atk >= (level === 'normal' ? 0 : 1500));
@@ -3653,6 +4279,8 @@
       const battleStep = () => {
         if (gameState.over) return;
         if (gameState.opp.frozenTurns > 0) { gameState.opp.frozenTurns = 0; return finishAITurn(); }
+        aiSkills();
+        if (gameState.over) return;
         gameState.phase = 'BATTLE';
         if (level === 'expert') {
           monsOf('opp').forEach(m => {
@@ -3700,7 +4328,7 @@
       const list = ai.hand.filter(c => {
         if (c.type !== 'monster') return false;
         const cost = tributeCost(c), mine = weakest();
-        if (mine.length < cost || (!cost && !ai.monsters.includes(null))) return false;
+        if (mine.length < cost || (!cost && freeMon('opp') < 0) || (ai.dryUntil > gameState.turn && c.element !== 'Thủy')) return false;
         // Cấp cao không hiến tế quái mạnh để đổi lấy quái yếu hơn
         return level === 'normal' || !cost || (isRule('reverse') ? c.def : c.atk) > mine[cost - 1].v + 200;
       });
@@ -3710,7 +4338,7 @@
       const card = list[0];
       if (!card) return done();
       weakest().slice(0, tributeCost(card)).forEach(t => destroyMonster('opp', t.i));
-      const zoneIdx = ai.monsters.indexOf(null);
+      const zoneIdx = freeMon('opp', card);
       if (zoneIdx === -1) return done();
       ai.hand.splice(ai.hand.indexOf(card), 1);
       ai.normalSummoned = true;
@@ -3739,7 +4367,7 @@
       const traps = ai.hand.filter(c => c.type === 'trap' || c.id === 's_quick_shield');
       if (level !== 'normal') traps.sort((a, b) => prio.indexOf(a.id) - prio.indexOf(b.id));
       for (const t of traps.slice(0, { normal: 1, hard: 2, expert: 5 }[level])) {
-        const slot = ai.st.indexOf(null);
+        const slot = freeSt('opp');
         if (slot === -1) break;
         ai.hand.splice(ai.hand.indexOf(t), 1);
         ai.st[slot] = { ...t, setTurn: gameState.turn };
@@ -3748,6 +4376,7 @@
 
     // Chọn cặp (quái tấn công, mục tiêu) tốt nhất; boost = ATK được cộng thêm
     function aiBestAttack(level, boost = 0) {
+      if (gameState.opp.inkUntil > gameState.turn) level = 'normal';
       let best = null;
       const foes = gameState.me.monsters;
       gameState.opp.monsters.forEach((a, i) => {
@@ -3896,8 +4525,8 @@
     // ==================== RENDERING UI ====================
     function getCardFrameClass(card) {
       if (card.type === 'monster') {
-        if (card.element === 'Băng') return 'frame-monster-ice';
-        return card.level >= 5 ? 'frame-monster-tribute' : 'frame-monster-normal';
+        const key = { 'Hỏa': 'hoa', 'Thủy': 'thuy', 'Thổ': 'tho', 'Phong': 'phong', 'Quang': 'quang', 'Ám': 'am', 'Băng': 'bang' }[card.element] || 'thuong';
+        return `el-card el-${key}`;
       }
       if (card.type === 'spell') return 'frame-spell';
       return 'frame-trap';
@@ -4046,6 +4675,12 @@
       document.getElementById('opp-monster-zones').innerHTML = gameState.opp.monsters.map((m, i) => renderMonsterZoneCard(m, 'opp', i)).join('');
       document.getElementById('my-monster-zones').innerHTML = gameState.me.monsters.map((m, i) => renderMonsterZoneCard(m, 'me', i)).join('');
       document.getElementById('my-st-zones').innerHTML = gameState.me.st.map((c, i) => renderSTZoneCard(c, 'me', i)).join('');
+      ['me', 'opp'].forEach(p => {
+        const lock = gameState[p].stLock, who = p === 'me' ? 'my' : 'opp';
+        [...document.getElementById(`${who}-monster-zones`).children].forEach((el, i) => el.classList.toggle('zone-locked', isLocked(p, i) && !gameState[p].monsters[i]));
+        [...document.getElementById(`${who}-st-zones`).children].forEach((el, i) => el.classList.toggle('zone-locked', !!lock && lock.i === i && lock.until > gameState.turn));
+      });
+      document.body.classList.toggle('inked', gameState.me.inkUntil > gameState.turn);
 
       document.getElementById('my-hand').innerHTML = gameState.me.hand.map((c, i) => renderHandCard(c, i)).join('');
     }
@@ -4069,6 +4704,7 @@
         return c.type === type;
       });
       grid.innerHTML = cards.map(c => renderCardLarge(c)).join('');
+      [...grid.children].forEach((el, i) => { el.style.cursor = 'pointer'; el.onclick = () => showCardInfo(cards[i]); });
     };
 
     window.inspectMySetCard = function(idx) {
@@ -4117,6 +4753,197 @@
         `<button onclick="closeModal('modal-info')" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">Đóng</button>`;
       openModal('modal-info');
     }
+
+    // ==================== TỰ CHỌN: MỤC TIÊU, HIẾN TẾ, KỸ NĂNG ====================
+    { const v = CARD_DB.find(c => c.name === 'Nữ Thần Chiến Trận'); v.level = 6; v.desc = 'Cần hiến tế 1 quái thú. ' + v.desc.replace(/^Cần hiến tế[^.]*\. /, ''); }
+    let pendingTribute = null, pendingPick = null;
+    CARD_DB.find(c => c.name === 'Hổ Táng').desc = 'Lần đầu bị tấn công đến mức phải chết: tự trừ một nửa ATK để tồn tại trên sân. Chỉ dùng được 1 lần, sau đó chiến đấu như quái thường.';
+
+    function modalBox(id) {
+      let el = document.getElementById(id);
+      if (!el) {
+        el = document.createElement('div'); el.id = id;
+        el.className = 'hidden fixed inset-0 z-[70] bg-black/85 flex items-center justify-center p-4';
+        document.body.appendChild(el);
+      }
+      el.innerHTML = '<div class="bg-slate-900 border-2 border-amber-400/70 rounded-2xl w-full max-w-sm max-h-full overflow-y-auto p-4 space-y-2 text-white"></div>';
+      el.classList.remove('hidden');
+      return el.firstChild;
+    }
+    const closeBox = id => document.getElementById(id)?.classList.add('hidden');
+    function addButton(box, text, onClick, cls = 'bg-slate-800') {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = text; b.onclick = onClick;
+      b.className = `w-full py-2 rounded-xl text-xs font-bold ${cls}`;
+      box.appendChild(b);
+      return b;
+    }
+    // Chọn đúng n lá trong danh sách; trả về null nếu hủy
+    function pickCards(title, list, n = 1) {
+      n = Math.min(n, list.length);
+      return new Promise(resolve => {
+        const box = modalBox('modal-pick'), chosen = [];
+        box.innerHTML = `<p class="font-black text-sm text-amber-300">${title} (chọn ${n})</p>`;
+        const done = v => { closeBox('modal-pick'); resolve(v); };
+        list.forEach(c => {
+          const where = gameState.me.monsters.includes(c) || gameState.me.st.includes(c) ? 'Của bạn' : 'Đối thủ / Mộ';
+          const b = addButton(box, `${c.setTurn !== undefined && !gameState.me.st.includes(c) ? 'Bài úp' : c.name}${c.type === 'monster' ? ` • ⭐${c.level} • ${c.atk}/${c.def}` : ''} — ${where}`, () => {
+            const i = chosen.indexOf(c);
+            if (i >= 0) chosen.splice(i, 1); else chosen.push(c);
+            b.classList.toggle('ring-2', i < 0);
+            if (chosen.length === n) done(chosen);
+          });
+        });
+        addButton(box, 'Hủy', () => done(null), 'bg-rose-700');
+      });
+    }
+
+    const foeMons = () => gameState.opp.monsters.filter(Boolean);
+    const myMons = () => gameState.me.monsters.filter(Boolean);
+    const myEl = el => () => myMons().filter(c => c.element === el);
+    const graveMons = (side, test = () => true) => () => gameState[side].grave.filter(c => c.type === 'monster' && test(c));
+    // Mục tiêu của bài phép và hiệu ứng triệu hồi
+    const TARGETS = {
+      'Thiên Lôi Giáng Thế': () => foeMons().filter(canBolt),
+      'Thôi Miên': () => foeMons().filter(c => c.level <= 5),
+      'Hồi Sinh Hắc Ám': graveMons('me'),
+      'Gắn Tay Lửa Đỏ': myEl('Hỏa'), 'Hiến Tế Lửa Thiêng': myEl('Hỏa'), 'Mồi Lửa Kẻ Cuồng Chiến': myEl('Hỏa'),
+      'Thanh Gươm Băng Giá': myEl('Băng'), 'Phước Lành Tinh Tú': myEl('Quang'), 'Song Kiếm Cuồng Phong': myEl('Phong'),
+      'Bom Hẹn Giờ': myMons, 'Xé Toạc Không Gian': foeMons, 'Đào Thải Quang Học': foeMons, 'Băng Giá Vĩnh Cửu': foeMons,
+      'Không Thể Tấn Công': () => foeMons().filter(c => c.pos === 'ATK'), 'Không Thể Phòng Thủ': () => foeMons().filter(c => c.pos === 'DEF'),
+      'Dây Chuyền Ký Sinh': foeMons, 'Liên Kết Máu': foeMons,
+      'Hồi Ức Bóng Đêm': graveMons('me', c => c.element === 'Ám' && c.level <= 5),
+      'Thợ Rèn Tinh Thể': foeMons, 'Giao Long Sương Mù': foeMons, 'Kẻ Giả Danh': () => foeMons().filter(c => c.level <= 5),
+      'Lính Đánh Thuê': m => myMons().filter(c => c !== m), 'Kẻ Đánh Cắp Mộ': graveMons('opp')
+    };
+    const pickCount = name => ['Liên Kết Máu', 'Giao Long Sương Mù'].includes(name) ? 2 : 1;
+
+    // Tạm cất các ứng viên không được chọn để hiệu ứng chỉ tác động lên lá đã chọn
+    function withOnly(pool, chosen, run) {
+      const hidden = [];
+      ['me', 'opp'].forEach(p => ['monsters', 'grave'].forEach(zone => {
+        const arr = gameState[p][zone];
+        for (let i = arr.length - 1; i >= 0; i--) {
+          const c = arr[i];
+          if (!c || !pool.includes(c) || chosen.includes(c)) continue;
+          hidden.push({ arr, i, c, zone });
+          if (zone === 'monsters') arr[i] = null; else arr.splice(i, 1);
+        }
+      }));
+      try { run(); } finally {
+        hidden.reverse().forEach(h => {
+          if (h.zone === 'grave') h.arr.splice(h.i, 0, h.c);
+          else h.arr[h.arr[h.i] ? h.arr.indexOf(null) : h.i] = h.c;
+        });
+      }
+    }
+    const baseResolve = resolveSpellEffect;
+    resolveSpellEffect = function(card, owner, ...rest) {
+      const p = pendingPick;
+      if (owner !== 'me' || !p || p.name !== card.name) return baseResolve(card, owner, ...rest);
+      pendingPick = null;
+      withOnly(p.pool, p.chosen, () => baseResolve(card, owner, ...rest));
+    };
+    const baseSummon = triggerOnSummonEffect;
+    triggerOnSummonEffect = function(m, owner) {
+      const pool = owner === 'me' ? TARGETS[m.name]?.(m) : null;
+      if (!pool?.length) return baseSummon(m, owner);
+      pickCards(`${m.name}: chọn mục tiêu`, pool, pickCount(m.name)).then(chosen => {
+        if (!chosen) return;
+        withOnly(pool, chosen, () => baseSummon(m, owner));
+        updateUI(); if (gameState.isOnline) syncOnlineState();
+      });
+    };
+
+    const baseUse = window.useHandCard;
+    window.useHandCard = async function(idx, mode) {
+      const card = gameState?.me.hand[idx], match = gameState;
+      if (!card || !isMyTurn() || gameState.phase !== 'MAIN') return;
+      closeActionModal();
+      pendingTribute = pendingPick = null;
+      if (card.type === 'monster' && mode !== 'SET') {
+        const need = card.level >= 7 ? 2 : (card.level >= 6 ? 1 : 0);
+        if (need && !gameState.me.normalSummoned && myMons().length >= need) {
+          pendingTribute = await pickCards(`Hiến tế để triệu hồi ${card.name}`, myMons(), need);
+          if (!pendingTribute) return;
+        }
+      } else if (mode === 'ACTIVATE' && TARGETS[card.name]) {
+        const pool = TARGETS[card.name]();
+        if (pool.length) {
+          const chosen = await pickCards(`${card.name}: chọn mục tiêu`, pool, pickCount(card.name));
+          if (!chosen) return;
+          pendingPick = { name: card.name, pool, chosen };
+        }
+      }
+      const now = gameState === match ? gameState.me.hand.indexOf(card) : -1;
+      if (now >= 0) baseUse(now, mode);
+    };
+
+    // Kỹ năng: cd = số lượt chờ (mỗi vòng 2 lượt). pool = mục tiêu phải chọn
+    const enemy = s => s === 'me' ? 'opp' : 'me';
+    const top = list => [...list].sort((a, b) => b.atk - a.atk);
+    const mons = s => gameState[s].monsters.filter(Boolean);
+    const bounce = (s, t) => { const z = gameState[s].monsters.indexOf(t); if (z < 0) return; gameState[s].monsters[z] = null; if (!t.extra) gameState[s].hand.push(cloneCard(t.id)); };
+    const kill = (s, c) => { const z = gameState[s].monsters.indexOf(c); if (z >= 0) destroyMonster(s, z); };
+    const SKILLS = {
+      'Mực đen': { label: 'Phun Mực', cd: 4, run: (m, s) => gameState[enemy(s)].inkUntil = gameState.turn + 2 },
+      'Nữ Hoàng Đại Dương': { label: 'Sóng Thần: trả 1 quái về tay', cd: 4, pool: s => mons(enemy(s)), run: (m, s, t) => bounce(enemy(s), t) },
+      'Pháp Sư Giông Tố': { label: 'Gió Lốc: trả 1 quái về tay', cd: 4, pool: s => mons(enemy(s)), run: (m, s, t) => bounce(enemy(s), t) },
+      'Golem Đất': { label: 'Ném Đất: -200/-200', cd: 6, pool: s => mons(enemy(s)), run: (m, s, t) => { t.atk = Math.max(0, t.atk - 200); t.def = Math.max(0, t.def - 200); } },
+      'Chiến Giáp Ultra Ultimate': { label: 'Tâm Quang: -1000 LP, +1000 ATK', cd: 4, can: s => gameState[s].lp > 1000, run: (m, s) => { dealDamage(s, 1000); m.tempAtk += 1000; } },
+      'Đại Pháp Sư Tà Thuật': { label: 'Rút bài theo số quái Ám địch', cd: 4, can: s => mons(enemy(s)).some(x => x.element === 'Ám'), run: (m, s) => mons(enemy(s)).filter(x => x.element === 'Ám').forEach(() => drawCard(gameState, s, false)) },
+      'Yeti': { label: 'Phủ Kỳ Băng', cd: 6, run: (m, s) => mons(enemy(s)).forEach(addIce) },
+      'Tam Linh Luân Hồi Thú': { label: 'Vũ Điệu Của Lửa: -2000 LP', cd: 6, run: (m, s) => dealDamage(enemy(s), 2000) },
+      'Albert Einstein': { label: 'Thuyết Tương Đối: -30% LP (1 lần)', cd: 999, run: (m, s) => dealDamage(enemy(s), Math.floor(gameState[enemy(s)].lp * 0.3)) },
+      'Kỵ Sĩ Tinh Vân Nava': { label: 'Gia Tốc Vạn Niên: rút 3 lá', cd: 6, run: (m, s) => { for (let i = 0; i < 3; i++) drawCard(gameState, s, false); } },
+      'Phi Cơ Không Kích': { label: 'Tự hủy, phá 1 bài úp', cd: 1, pool: s => gameState[enemy(s)].st.filter(Boolean),
+        run: (m, s, t) => { const f = gameState[enemy(s)]; f.st[f.st.indexOf(t)] = null; f.grave.push(t); kill(s, m); } },
+      'Tàu Ngầm Hạt Nhân': { label: 'Hiến tế quái Thủy: +600/+500', cd: 2, pool: (s, m) => mons(s).filter(x => x !== m && x.element === 'Thủy'), run: (m, s, t) => { kill(s, t); m.tempAtk += 600; m.tempDef += 500; } },
+      'Cỗ Máy Tái Chế Hồn': { label: 'Hiến tế 1 quái, lấy quái Ám 6 sao', cd: 2, pool: (s, m) => mons(s).filter(x => x !== m), can: s => gameState[s].deck.some(c => c.element === 'Ám' && c.level === 6),
+        run: (m, s, t) => { kill(s, t); gameState[s].hand.push(takeRandom(gameState[s].deck, c => c.element === 'Ám' && c.level === 6)); } },
+      'Thiên Thần Bão Tố': { label: 'Hiến tế quái Phong: quái Phong đánh thêm', cd: 2, pool: (s, m) => mons(s).filter(x => x !== m && x.element === 'Phong'),
+        run: (m, s, t) => { kill(s, t); mons(s).filter(x => x.element === 'Phong').forEach(x => x.attacksLeft++); } }
+    };
+    const skillReady = (m, s) => {
+      const k = SKILLS[m.name];
+      return !!k && gameState.turn >= (m.readyTurn || 0) && (!k.can || k.can(s)) && (!k.pool || k.pool(s, m).length > 0);
+    };
+    function runSkill(m, s, target) {
+      m.readyTurn = gameState.turn + SKILLS[m.name].cd;
+      showBanner(`✨ ${m.name}: ${SKILLS[m.name].label}`, 'purple');
+      SKILLS[m.name].run(m, s, target);
+      updateUI();
+    }
+    function aiSkills() {
+      mons('opp').forEach(m => { if (!gameState.over && gameState.opp.monsters.includes(m) && skillReady(m, 'opp')) runSkill(m, 'opp', SKILLS[m.name].pool && top(SKILLS[m.name].pool('opp', m))[0]); });
+    }
+
+    // Bảng thông tin lá bài
+    window.showCardInfo = function(card, actions = []) {
+      const box = modalBox('modal-cardinfo');
+      box.innerHTML = renderCardLarge(card);
+      actions.forEach(([text, fn]) => addButton(box, text, () => { closeBox('modal-cardinfo'); fn(); }, 'bg-emerald-600'));
+      addButton(box, 'Đóng', () => closeBox('modal-cardinfo'));
+    };
+    const baseMyClick = window.onMyMonsterClick;
+    window.onMyMonsterClick = function(idx) {
+      const m = gameState?.me.monsters[idx];
+      if (!m || document.body.classList.contains('inked') || (isMyTurn() && gameState.phase === 'BATTLE')) return baseMyClick(idx);
+      const actions = [];
+      if (isMyTurn() && gameState.phase === 'MAIN' && skillReady(m, 'me')) actions.push([`✨ Dùng kỹ năng: ${SKILLS[m.name].label}`, async () => {
+        const k = SKILLS[m.name], chosen = k.pool ? await pickCards(k.label, k.pool('me', m)) : [];
+        if (!chosen || !gameState.me.monsters.includes(m) || !isMyTurn()) return;
+        runSkill(m, 'me', chosen[0]);
+        if (gameState.isOnline) syncOnlineState();
+      }]);
+      showCardInfo(m, actions);
+    };
+    const baseOppClick = window.onOppMonsterZoneClick;
+    window.onOppMonsterZoneClick = function(idx) {
+      const m = gameState?.opp.monsters[idx];
+      if (m && !document.body.classList.contains('inked') && !(isMyTurn() && gameState.phase === 'BATTLE')) return showCardInfo(m);
+      return baseOppClick(idx);
+    };
 
     restoreSession();
   </script>
