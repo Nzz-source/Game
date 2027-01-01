@@ -482,6 +482,7 @@ Chọn 1 trong 5 chế độ làm thay đổi cục diện toàn ván.
 </div>
 </div>
 <div class="flex flex-wrap gap-2.5">
+<button id="btn-friends" onclick="openFriends()" class="px-3.5 py-2 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-bold">👥 Bạn Bè</button>
 <button onclick="openProfile()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-200 text-xs font-bold">👤 Hồ Sơ</button>
 <button onclick="openCheckin()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs font-bold">📅 Điểm Danh</button>
 <button onclick="openCasino()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-bold">
@@ -863,6 +864,7 @@ Bỏ Qua (Không Kích Hoạt)
 <h3 class="font-epic text-xl font-black text-sky-300">👤 HỒ SƠ CÁ NHÂN</h3>
 <button type="button" onclick="document.getElementById('avatar-file').click()" title="Đổi avatar" class="w-24 h-24 rounded-full bg-slate-950 border-2 border-sky-400 text-5xl overflow-hidden mx-auto block"><span id="profile-avatar" class="block w-full h-full" style="line-height:5.75rem"></span></button>
 <p id="profile-name" class="font-black text-lg"></p>
+<button type="button" id="profile-id" onclick="copyMyId()" class="px-3 py-1 rounded-lg bg-slate-950 border border-sky-500/50 text-sky-300 text-xs font-bold"></button>
 <div class="grid grid-cols-3 gap-2 text-xs">
 <div class="bg-slate-950 rounded-xl p-2">Trận online<b id="profile-matches" class="block text-lg text-amber-300"></b></div>
 <div class="bg-slate-950 rounded-xl p-2">Thắng<b id="profile-wins" class="block text-lg text-emerald-300"></b></div>
@@ -4703,10 +4705,155 @@ renderShopItems = function() { baseShopItems(); renderArenaShop(); };
 // Mỗi lần vào trận thì dùng sân của tài khoản đang đăng nhập
 new MutationObserver(() => { if (!document.getElementById('screen-duel').classList.contains('hidden')) applyArena(); })
 .observe(document.getElementById('screen-duel'), { attributes: true, attributeFilter: ['class'] });
+// ==================== BẠN BÈ & TRÒ CHUYỆN ====================
+let myPlayerId = '', friendUid = '', friendLinks = [], stopLinks = null, stopChat = null, chatPair = '';
+async function idFromUid(uid) {
+const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(uid));
+return 'AD-' + [...new Uint8Array(hash)].slice(0, 4).map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+const online = () => !!(db && auth?.currentUser && currentAccountKey);
+const pairOf = (a, b) => [a, b].sort().join('_');
+function node(tag, cls, text) {
+const el = document.createElement(tag);
+el.className = cls || '';
+if (text !== undefined) el.textContent = text;
+return el;
+}
+const friendError = err => showInfoModal('Bạn Bè', err?.code === 'permission-denied'
+? 'Máy chủ từ chối. Hãy dán bộ rule mới (firestore.rules) vào Firebase rồi bấm Publish.'
+: 'Không kết nối được máy chủ. Thử lại sau.');
+// Đăng ký ID và nghe danh sách bạn bè của tài khoản đang đăng nhập
+async function startFriends() {
+if (!online() || friendUid === auth.currentUser.uid) return;
+stopFriends();
+const uid = friendUid = auth.currentUser.uid;
+try {
+myPlayerId = await idFromUid(uid);
+await setDoc(doc(db, 'players', myPlayerId), { uid, name: playerProfile.name, level: playerProfile.level });
+stopLinks = onSnapshot(query(collection(db, 'friendLinks'), where('users', 'array-contains', uid)), snap => {
+friendLinks = [];
+snap.forEach(d => { const x = d.data(); if (x.users?.includes(uid)) friendLinks.push(x); });
+renderFriends();
+}, err => { friendUid = ''; console.warn(err); });
+} catch (err) { friendUid = ''; console.warn(err); }
+}
+function stopFriends() {
+stopLinks?.(); stopChat?.();
+stopLinks = stopChat = null;
+friendUid = myPlayerId = chatPair = '';
+friendLinks = [];
+}
+function friendBox() {
+let el = document.getElementById('modal-friends');
+if (el) return el;
+el = node('div', 'hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4');
+el.id = 'modal-friends';
+el.innerHTML = '<div class="bg-slate-900 border-2 border-indigo-400/70 rounded-2xl w-full max-w-sm p-4 space-y-2 text-white" style="max-height:100%;overflow-y:auto">' +
+'<h3 class="font-black text-lg text-indigo-300 text-center">👥 Bạn Bè</h3><button type="button" id="friend-myid" onclick="copyMyId()" class="w-full py-1.5 rounded-lg bg-slate-950 text-sky-300 text-xs font-bold"></button>' +
+'<div class="flex gap-2"><input id="friend-search" maxlength="11" placeholder="Nhập ID, ví dụ AD-1A2B3C4D" class="flex-1 min-w-0 bg-slate-950 border border-slate-600 rounded-lg p-2 text-sm"><button type="button" onclick="addFriend()" class="px-3 rounded-lg bg-indigo-600 text-xs font-bold">Kết bạn</button></div>' +
+'<p id="friend-msg" class="text-xs text-amber-300" style="min-height:16px"></p><div id="friend-list" class="space-y-1"></div>' +
+'<div id="chat-panel" class="hidden space-y-2 border-t border-slate-700 pt-2"><p id="chat-title" class="text-sm font-bold"></p><div id="chat-log" class="bg-slate-950 rounded-lg p-2 space-y-1" style="height:180px;overflow-y:auto"></div>' +
+'<div class="flex gap-2"><input id="chat-input" maxlength="300" placeholder="Nhắn tin..." class="flex-1 min-w-0 bg-slate-950 border border-slate-600 rounded-lg p-2 text-sm"><button type="button" onclick="sendChat()" class="px-3 rounded-lg bg-emerald-600 text-xs font-bold">Gửi</button></div></div>' +
+'<button type="button" onclick="closeFriends()" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold">Đóng</button></div>';
+document.body.appendChild(el);
+el.querySelector('#chat-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) window.sendChat(); });
+return el;
+}
+const otherName = link => link.names?.[link.users.find(u => u !== friendUid)] || 'Người chơi';
+function renderFriends() {
+const pending = friendLinks.filter(l => l.status === 'pending' && l.from !== friendUid).length;
+const btn = document.getElementById('btn-friends');
+if (btn) btn.textContent = pending ? `👥 Bạn Bè (${pending} lời mời)` : '👥 Bạn Bè';
+const list = friendBox().querySelector('#friend-list');
+friendBox().querySelector('#friend-myid').textContent = `ID của bạn: ${myPlayerId} (bấm để chép)`;
+list.replaceChildren();
+if (!friendLinks.length) list.appendChild(node('p', 'text-xs text-slate-400', 'Chưa có bạn nào. Gửi ID của bạn cho bạn bè hoặc nhập ID của họ.'));
+friendLinks.forEach(link => {
+const pair = pairOf(...link.users), row = node('div', 'flex items-center gap-2 bg-slate-800 rounded-lg p-2');
+const mine = link.from === friendUid, ok = link.status === 'accepted';
+row.appendChild(node('span', 'flex-1 text-xs font-bold truncate', otherName(link) + (ok ? '' : mine ? ' • đã gửi lời mời' : ' • muốn kết bạn')));
+const add = (text, cls, fn) => { const b = node('button', `px-2 py-1 rounded-lg text-xs font-bold ${cls}`, text); b.type = 'button'; b.onclick = fn; row.appendChild(b); };
+if (ok) add('💬 Chat', 'bg-indigo-600', () => openChat(pair, otherName(link)));
+else if (!mine) add('Đồng ý', 'bg-emerald-600', () => updateDoc(doc(db, 'friendLinks', pair), { status: 'accepted' }).catch(friendError));
+add('✖', 'bg-rose-700', async () => {
+if (chatPair === pair) closeChat();
+await deleteDoc(doc(db, 'friendLinks', pair)).catch(friendError);
+});
+list.appendChild(row);
+});
+if (chatPair && !friendLinks.some(l => l.status === 'accepted' && pairOf(...l.users) === chatPair)) closeChat();
+}
+function closeChat() {
+stopChat?.(); stopChat = null; chatPair = '';
+friendBox().querySelector('#chat-panel').classList.add('hidden');
+}
+function openChat(pair, name) {
+closeChat();
+chatPair = pair;
+const box = friendBox(), log = box.querySelector('#chat-log');
+box.querySelector('#chat-panel').classList.remove('hidden');
+box.querySelector('#chat-title').textContent = `💬 ${name}`;
+log.replaceChildren();
+stopChat = onSnapshot(collection(db, 'friendLinks', pair, 'messages'), snap => {
+const msgs = [];
+snap.forEach(d => msgs.push(d.data()));
+msgs.sort((a, b) => a.at - b.at);
+log.replaceChildren(...msgs.slice(-60).map(m => {
+const row = node('div', m.from === friendUid ? 'text-right' : 'text-left');
+const bubble = node('span', `inline-block px-2 py-1 rounded-lg text-xs ${m.from === friendUid ? 'bg-indigo-600' : 'bg-slate-700'}`, String(m.text));
+bubble.style.overflowWrap = 'anywhere';
+row.appendChild(bubble);
+return row;
+}));
+log.scrollTop = log.scrollHeight;
+}, friendError);
+}
+window.sendChat = async function() {
+const input = friendBox().querySelector('#chat-input'), text = input.value.trim().slice(0, 300);
+if (!text || !chatPair || !online()) return;
+input.value = '';
+const at = Date.now(), id = `${at}_${Math.random().toString(36).slice(2, 7)}`;
+try { await setDoc(doc(db, 'friendLinks', chatPair, 'messages', id), { from: friendUid, text, at }); }
+catch (err) { input.value = text; friendError(err); }
+};
+window.addFriend = async function() {
+if (!online()) return;
+const msg = friendBox().querySelector('#friend-msg');
+let id = friendBox().querySelector('#friend-search').value.trim().toUpperCase();
+if (!id.startsWith('AD-')) id = 'AD-' + id;
+if (!/^AD-[0-9A-F]{8}$/.test(id)) { msg.textContent = 'ID gồm AD- và 8 ký tự.'; return; }
+if (id === myPlayerId) { msg.textContent = 'Đây là ID của chính bạn.'; return; }
+try {
+const snap = await getDoc(doc(db, 'players', id));
+if (!snap.exists()) { msg.textContent = 'Không tìm thấy ID này. Bạn của bạn cần đăng nhập bản mới ít nhất một lần.'; return; }
+const other = snap.data(), pair = pairOf(friendUid, other.uid);
+if (friendLinks.some(l => pairOf(...l.users) === pair)) { msg.textContent = 'Đã có trong danh sách.'; return; }
+await setDoc(doc(db, 'friendLinks', pair), { users: [friendUid, other.uid], from: friendUid, status: 'pending', names: { [friendUid]: playerProfile.name, [other.uid]: other.name } });
+msg.textContent = `Đã gửi lời mời cho ${other.name}.`;
+} catch (err) { msg.textContent = ''; friendError(err); }
+};
+window.openFriends = async function() {
+if (!online()) return showInfoModal('Bạn Bè', 'Cần đăng nhập tài khoản online (đã cài rule Firebase) để kết bạn và trò chuyện.');
+friendBox().classList.remove('hidden');
+await startFriends();
+renderFriends();
+};
+window.closeFriends = function() { closeChat(); friendBox().classList.add('hidden'); };
+window.copyMyId = async function() {
+try { await navigator.clipboard.writeText(myPlayerId); showBanner('📋 Đã chép ID', 'cyan'); } catch (e) {}
+};
+const baseProfile = renderProfile;
+renderProfile = function() {
+baseProfile();
+const el = document.getElementById('profile-id');
+el.textContent = 'ID: cần đăng nhập online';
+if (online()) idFromUid(auth.currentUser.uid).then(id => { myPlayerId = id; el.textContent = `ID: ${id} (bấm để chép)`; });
+};
+new MutationObserver(() => { if (!document.getElementById('screen-menu').classList.contains('hidden')) startFriends(); })
+.observe(document.getElementById('screen-menu'), { attributes: true, attributeFilter: ['class'] });
+const baseLogout = window.logoutAccount;
+window.logoutAccount = function() { window.closeFriends(); stopFriends(); document.getElementById('btn-friends').textContent = '👥 Bạn Bè'; baseLogout(); };
 restoreSession();
 </script>
 </body>
 </html>
-
- 
- 
