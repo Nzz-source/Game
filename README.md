@@ -221,6 +221,16 @@
     body.inked :is(#my-hand, #my-monster-zones, #opp-monster-zones, #my-st-zones) > * > * { visibility: hidden; }
     body.inked :is(#my-hand, #my-monster-zones, #my-st-zones) > * { background: #05050a !important; border-color: #4c1d95 !important; }
     body.inked #modal-action-box > :first-child { filter: blur(12px); }
+    /* Lá bài bay nhẹ ở nền sảnh */
+    #float-cards { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    #float-cards > div { position: absolute; width: 96px; height: 136px; padding: 6px; border-radius: 10px; border-width: 2px; border-style: solid; opacity: .5;
+      box-shadow: 0 10px 30px rgba(0,0,0,.6); animation: float-card var(--time) ease-in-out var(--delay) infinite alternate; }
+    #float-cards span { display: block; height: 70px; overflow: hidden; border-radius: 6px; }
+    #float-cards b { display: block; margin-top: 6px; font-size: 9px; line-height: 1.25; color: #fff; text-align: center; }
+    @keyframes float-card { from { transform: translateY(-14px) rotate(var(--tilt)); } to { transform: translateY(18px) rotate(calc(var(--tilt) * -0.5)); } }
+    body.in-duel #float-cards { display: none; }
+    @media (max-width: 900px) { #float-cards > div { width: 66px; height: 94px; opacity: .22; } #float-cards span { height: 46px; } #float-cards b { font-size: 7px; } }
+    @media (prefers-reduced-motion: reduce) { #float-cards > div { animation: none; transform: rotate(var(--tilt)); } }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -382,15 +392,9 @@
   <!-- ==================== SCREEN 1: MAIN MENU ==================== -->
   <main id="screen-menu" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-7 flex flex-col justify-center">
     <div class="text-center mb-7 space-y-2">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
-        <span>⚡ 40 Giây Mỗi Lượt</span> • <span>🃏 Bộ Bài 40 Lá</span> • <span>🏆 Thắng +200 Vàng, +1 Ruby, +200 XP</span>
-      </div>
       <h2 class="font-epic text-3xl sm:text-5xl font-black text-white drop-shadow-[0_4px_24px_rgba(245,158,11,0.35)]">
         ĐẤU TRƯỜNG HUYỀN THOẠI
       </h2>
-      <p class="text-slate-300 max-w-2xl mx-auto text-xs sm:text-sm">
-        Xây dựng bộ bài 40 lá độc bản với 44 thẻ bài chiến thuật (Hệ Băng, Vị Vua Bất Tử, Tung Xúc Xắc, Thôi Miên...) và chinh phục đấu trường Online!
-      </p>
     </div>
 
     <!-- Primary Modes Grid -->
@@ -435,12 +439,12 @@
       <div onclick="openDeckBuilder()" class="group cursor-pointer rounded-2xl bg-gradient-to-b from-indigo-950/90 to-slate-950 border-2 border-indigo-500/60 hover:border-indigo-300 p-4 shadow-xl transition-all hover:-translate-y-1 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="px-2 py-0.5 rounded-md bg-indigo-500/25 text-indigo-300 text-[10px] font-extrabold uppercase">Bộ 40 Lá</span>
+            <span class="px-2 py-0.5 rounded-md bg-indigo-500/25 text-indigo-300 text-[10px] font-extrabold uppercase">Kho <span class="pool-count">165</span> Lá</span>
             <span class="text-xl">🃏</span>
           </div>
           <h3 class="font-epic text-base font-bold text-white mb-1 group-hover:text-indigo-300">Xây Dựng Bộ Bài</h3>
           <p class="text-slate-300 text-xs leading-relaxed">
-            Tùy chỉnh đúng 40 lá bài từ kho 44 thẻ chiến thuật để mang vào trận đấu.
+            Tùy chỉnh đúng 40 lá bài từ kho <span class="pool-count">165</span> thẻ chiến thuật để mang vào trận đấu.
           </p>
         </div>
         <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-[11px] text-indigo-300 font-bold">
@@ -541,7 +545,6 @@
           <h3 class="font-bold text-sm text-amber-300">Kho Thẻ Bài</h3>
           <div class="flex flex-wrap gap-1.5">
             <button onclick="filterDeckPool('all')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-bold">Tất Cả</button>
-            <button onclick="filterDeckPool('new')" class="px-2.5 py-1 rounded-lg bg-sky-900/80 border border-sky-400/50 text-sky-200 text-[11px] font-bold">✨ Thẻ Mới</button>
             <button onclick="filterDeckPool('monster')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold">Quái Thú</button>
             <button onclick="filterDeckPool('spell')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold">Phép</button>
             <button onclick="filterDeckPool('trap')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold">Bẫy</button>
@@ -769,12 +772,11 @@
   <section id="screen-gallery" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
       <div>
-        <h2 class="font-epic text-2xl font-bold text-amber-300">Thư Viện 44 Thẻ Bài Aether Duel</h2>
+        <h2 class="font-epic text-2xl font-bold text-amber-300">Thư Viện <span class="all-count">170</span> Thẻ Bài Aether Duel</h2>
         <p class="text-xs text-slate-400">Khám phá toàn bộ quái thú (bao gồm Hệ Băng, Vị Vua Bất Tử, Kẻ Cuồng Chiến...), phép thuật và cạm bẫy.</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button onclick="filterGallery('all')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">Tất Cả (44)</button>
-        <button onclick="filterGallery('new')" class="px-3 py-1.5 rounded-lg bg-sky-900 border border-sky-400 text-sky-200 text-xs font-bold">✨ Thẻ Mới</button>
+        <button onclick="filterGallery('all')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">Tất Cả (<span class="all-count">170</span>)</button>
         <button onclick="filterGallery('monster')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold">Quái Vật</button>
         <button onclick="filterGallery('spell')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold">Bài Phép</button>
         <button onclick="filterGallery('trap')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold">Bài Bẫy</button>
@@ -2108,18 +2110,58 @@
       ]);
     }
 
+    // Dựng bộ bài AI từ toàn bộ kho lá: theo một hệ chủ đạo, mỗi trận một khác
+    const THEMES = ['Hỏa', 'Thủy', 'Thổ', 'Phong', 'Quang', 'Ám', 'Băng'];
+    const themeOf = c => c.type === 'monster' ? c.element : (`${c.name} ${c.desc}`.match(/Hỏa|Thủy|Thổ|Phong|Quang|Ám|Băng/) || [null])[0];
+    function aiBuild(theme, smart, seeds = []) {
+      const deck = [], count = {};
+      const add = (id, n) => {
+        for (; n > 0 && deck.length < 40 && (count[id] || 0) < maxCopies(id) && CARD_DB.some(c => c.id === id); n--) { deck.push(id); count[id] = (count[id] || 0) + 1; }
+      };
+      seeds.forEach(id => add(id, 2));
+      // Siêu Khó chuộng lá mạnh và có kỹ năng, Khó chọn thoáng hơn
+      const score = c => (themeOf(c) === theme ? 1500 : 0) + Math.random() * (smart ? 900 : 2500) +
+        (smart && c.type === 'monster' ? c.atk + c.def / 3 + (SKILLS[c.name] ? 400 : 0) : 0);
+      const fill = (test, total) => {
+        const have = () => deck.map(id => CARD_DB.find(c => c.id === id)).filter(test).length;
+        CARD_DB.filter(c => !c.extra && test(c) && (c.type === 'monster' || !themeOf(c) || themeOf(c) === theme))
+          .map(c => [score(c), c]).sort((x, y) => y[0] - x[0])
+          .forEach(([, c]) => { const room = total - have(); if (room > 0) add(c.id, Math.min(room, 2)); });
+      };
+      fill(c => c.type === 'monster' && c.level <= 5, 22);
+      fill(c => c.type === 'monster' && c.level === 6, 3);
+      fill(c => c.type === 'monster' && c.level >= 7, 1);
+      fill(c => c.type === 'spell', 8);
+      fill(c => c.type === 'trap', 6);
+      return fillDeck(deck.map(id => [id, 1]).reduce((l, [id]) => { const e = l.find(x => x[0] === id); if (e) e[1]++; else l.push([id, 1]); return l; }, []));
+    }
+
     function aiDeck(level, playerIds) {
+      const theme = THEMES[Math.floor(Math.random() * THEMES.length)];
       if (level === 'expert') {
-        const deck = build40CardDeck(counterDeck(playerIds));
-        return deck;
+        const cards = playerIds.map(cloneCard), num = f => cards.filter(f).length;
+        const seeds = ['s_lightning_strike', 's_pot_greed', 't_mirror_force'];
+        const counters = [
+          [num(c => c.type === 'trap'), ['m_wind_falcon', 'm_chaos_emperor', 's_twin_cyclone']],
+          [num(c => c.type === 'spell'), ['n_t1', 'n_t8']],
+          [num(c => c.type === 'monster' && c.atk >= 1500), ['t_trap_hole', 'n_t5']],
+          [num(c => c.type === 'monster' && c.level <= 5), ['s_hypnosis', 't_aether_barrier']]
+        ].sort((x, y) => y[0] - x[0]);
+        return build40CardDeck(aiBuild(theme, true, [...seeds, ...counters.slice(0, 2).flatMap(x => x[1])]));
       }
-      if (level === 'hard') return build40CardDeck(fillDeck(three(HARD_DECKS[Math.floor(Math.random() * HARD_DECKS.length)])));
+      if (level === 'hard') {
+        // 7 bộ theo hệ + 3 bộ dựng sẵn
+        const pick = Math.floor(Math.random() * (THEMES.length + HARD_DECKS.length));
+        return build40CardDeck(pick < THEMES.length ? aiBuild(THEMES[pick], false) : fillDeck(three(HARD_DECKS[pick - THEMES.length])));
+      }
       return build40CardDeck(DEFAULT_DECK_40);
     }
 
+    // Mỗi lựa chọn là một thanh ngang, xếp từ trên xuống và cuộn được trong khung
     function openPicker(title, items) {
-      showInfoModal(title, '', items.map(([label, js]) => `<button onclick="${js}" class="w-full px-3.5 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white text-sm font-bold text-left">${label}</button>`).join('') +
-        `<button onclick="closeModal('modal-info')" class="w-full px-3.5 py-2 rounded-xl text-slate-400 text-xs">Hủy</button>`);
+      showInfoModal(title, '', '<div class="w-full flex flex-col gap-2 text-left" style="max-height:60vh;max-height:60dvh;overflow-y:auto">' +
+        items.map(([label, js]) => `<button onclick="${js}" style="flex:none" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white text-sm font-bold text-left">${label}</button>`).join('') +
+        `<button onclick="closeModal('modal-info')" style="flex:none" class="w-full px-3.5 py-2 rounded-xl text-slate-400 text-xs text-center">Hủy</button></div>`);
     }
     window.pickRule = function() {
       openPicker('Chọn Chế Độ Biến Dị', RULE_SHIFTS.map(r => [`${r.name}<br><span class="text-xs font-normal text-slate-400">${r.desc}</span>`, `pickDifficulty('ruleshift:${r.id}')`]));
@@ -2193,7 +2235,6 @@
             <span class="font-bold text-[10px] text-white truncate">${c.name}</span>
             <span class="px-1.5 py-0.5 rounded bg-black/70 text-[10px] font-black ${inDeckCount >= maxCopies(c.id) ? 'text-rose-400' : 'text-amber-300'}">${inDeckCount}/${maxCopies(c.id)}</span>
           </div>
-          ${c.isNew ? `<span class="text-[8px] font-black text-sky-200 bg-sky-900/90 px-1 rounded w-fit">✨ MỚI</span>` : ''}
           <div class="h-11 rounded overflow-hidden border border-black/40">${c.art}</div>
           <p class="text-[9px] text-slate-100 line-clamp-2 leading-tight">${c.desc}</p>
           <div class="flex items-center justify-between text-[9px] font-extrabold bg-black/45 px-1.5 py-0.5 rounded">
@@ -2450,6 +2491,7 @@
       switch (m.name) {
         case 'Mực đen': op.inkUntil = gameState.turn + 2; break;
         case 'Ác Quỷ Hang Sâu': { const i = op.monsters.findIndex((x, k) => !x && !isLocked(foe, k)); if (i >= 0) m.lockZones = [i]; break; }
+        case 'Cỗ Máy Tik Tack': op.noSetUntil = gameState.turn + 2; break;
         case 'Vĩ Nhân Cuối Cùng': fieldOf(foe).forEach(silence); break;
         case 'Kiến Trúc Sư Đá Ngầm': { const x = mine[Math.floor(Math.random() * mine.length)]; if (x) x.seal = (x.seal || 0) + 1; break; }
         case 'Chế Tác Viên Thạch Anh': if (takeRandom(me.grave, c => c.element === 'Thổ' && c.type === 'monster')) m.atk += 300; break;
@@ -2521,7 +2563,7 @@
       if (!d) return false;
       const stat = () => d.pos === 'ATK' ? getEffectiveAtk(d, defSide) : getEffectiveDef(d);
       if (d.hiddenUntil > gameState.turn) return true;
-      if (d.name === 'Cỗ Máy Tik Tack') { fieldOf(attSide).forEach(x => freeze(x)); return true; }
+      if (d.name === 'Cỗ Máy Tik Tack' && !d.used) { d.used = true; showBanner('⏰ TIK TACK GÂY NHIỄU! (chỉ 1 lần)', 'purple'); fieldOf(attSide).forEach(x => freeze(x)); return true; }
       if (a.name === 'Thủy Thần Hamafa' && d.element === 'Hỏa') b.atk += 200;
       if (a.name === 'Kẻ Tự Sát') {
         if (d.level < 6) { destroyMonster(attSide, b.attIdx); destroyMonster(defSide, b.defIdx); return true; }
@@ -3602,6 +3644,7 @@
           if (gameState.isOnline) syncOnlineState();
         });
       } else if (mode === 'SET') {
+        if (gameState.me.noSetUntil > gameState.turn) { setHint('⏰ Cỗ Máy Tik Tack: lượt này bạn không thể úp bài phép, bài bẫy!'); return; }
         const emptyST = freeSt('me');
         if (emptyST === -1) { setHint('Hàng Phép/Bẫy đã đầy (tối đa 5 ô)!'); return; }
         gameState.me.hand.splice(handIdx, 1);
@@ -4363,6 +4406,7 @@
 
     function aiSetTraps(level) {
       const ai = gameState.opp;
+      if (ai.noSetUntil > gameState.turn) return;
       const prio = ['t_mirror_force', 't_aether_barrier', 't_trap_hole', 't_royal_decree', 's_quick_shield', 't_scale_power'];
       const traps = ai.hand.filter(c => c.type === 'trap' || c.id === 's_quick_shield');
       if (level !== 'normal') traps.sort((a, b) => prio.indexOf(a.id) - prio.indexOf(b.id));
@@ -4757,6 +4801,7 @@
     // ==================== TỰ CHỌN: MỤC TIÊU, HIẾN TẾ, KỸ NĂNG ====================
     { const v = CARD_DB.find(c => c.name === 'Nữ Thần Chiến Trận'); v.level = 6; v.desc = 'Cần hiến tế 1 quái thú. ' + v.desc.replace(/^Cần hiến tế[^.]*\. /, ''); }
     let pendingTribute = null, pendingPick = null;
+    CARD_DB.find(c => c.name === 'Cỗ Máy Tik Tack').desc = 'Khi triệu hồi: đối thủ không thể úp bài phép, bài bẫy trong lượt kế tiếp. Lần đầu bị chọn làm mục tiêu tấn công: gây nhiễu, đối thủ kết thúc lượt tấn công (chỉ 1 lần).';
     CARD_DB.find(c => c.name === 'Hổ Táng').desc = 'Lần đầu bị tấn công đến mức phải chết: tự trừ một nửa ATK để tồn tại trên sân. Chỉ dùng được 1 lần, sau đó chiến đấu như quái thường.';
 
     function modalBox(id) {
@@ -4930,6 +4975,9 @@
       const m = gameState?.me.monsters[idx];
       if (!m || document.body.classList.contains('inked') || (isMyTurn() && gameState.phase === 'BATTLE')) return baseMyClick(idx);
       const actions = [];
+      if (isMyTurn() && gameState.phase === 'MAIN') actions.push([m.pos === 'ATK' ? '🛡️ Chuyển sang thế Phòng Thủ' : '⚔️ Chuyển sang thế Tấn Công', () => {
+        if (isMyTurn() && gameState.phase === 'MAIN' && gameState.me.monsters[idx] === m) baseMyClick(idx);
+      }]);
       if (isMyTurn() && gameState.phase === 'MAIN' && skillReady(m, 'me')) actions.push([`✨ Dùng kỹ năng: ${SKILLS[m.name].label}`, async () => {
         const k = SKILLS[m.name], chosen = k.pool ? await pickCards(k.label, k.pool('me', m)) : [];
         if (!chosen || !gameState.me.monsters.includes(m) || !isMyTurn()) return;
@@ -4944,6 +4992,25 @@
       if (m && !document.body.classList.contains('inked') && !(isMyTurn() && gameState.phase === 'BATTLE')) return showCardInfo(m);
       return baseOppClick(idx);
     };
+
+    // Số lá trong kho và các lá bay trang trí ở sảnh
+    document.querySelectorAll('.pool-count').forEach(el => el.textContent = CARD_DB.filter(c => !c.extra).length);
+    document.querySelectorAll('.all-count').forEach(el => el.textContent = CARD_DB.length);
+    {
+      const layer = document.createElement('div');
+      layer.id = 'float-cards';
+      layer.setAttribute('aria-hidden', 'true');
+      const pool = CARD_DB.filter(c => c.type === 'monster').sort(() => Math.random() - 0.5);
+      // [trái %, trên %, góc nghiêng]: xếp dọc hai bên để không che nội dung
+      [[3, 8, -14], [14, 30, 9], [5, 55, 12], [15, 78, -8], [91, 10, 13], [81, 32, -10], [90, 58, -13], [80, 80, 8]].forEach(([x, y, tilt], i) => {
+        const card = pool[i], el = document.createElement('div');
+        el.className = getCardFrameClass(card);
+        el.style.cssText = `left:${x}%;top:${y}%;--tilt:${tilt}deg;--time:${5 + i % 4}s;--delay:-${i * 1.3}s`;
+        el.innerHTML = `<span>${card.art}</span><b>${card.name}</b>`;
+        layer.appendChild(el);
+      });
+      document.body.appendChild(layer);
+    }
 
     restoreSession();
   </script>
