@@ -231,6 +231,16 @@
     body.in-duel #float-cards { display: none; }
     @media (max-width: 900px) { #float-cards > div { width: 66px; height: 94px; opacity: .22; } #float-cards span { height: 46px; } #float-cards b { font-size: 7px; } }
     @media (prefers-reduced-motion: reduce) { #float-cards > div { animation: none; transform: rotate(var(--tilt)); } }
+    /* Sân đấu theo chủ đề */
+    #arena-fx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; display: none; }
+    body.in-duel #arena-fx { display: block; }
+    #arena-fx span { position: absolute; top: -8%; animation: arena-drift linear infinite; opacity: .55; }
+    #arena-fx.rise span { animation-direction: reverse; }
+    #arena-fx b { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: clamp(22px, 6vw, 64px); color: #fde68a; opacity: .16; }
+    @keyframes arena-drift { from { transform: translateY(0) rotate(0); } to { transform: translateY(120vh) rotate(220deg); } }
+    body.in-duel[data-arena] { background: var(--arena-bg) !important; }
+    body.in-duel[data-arena] #screen-duel > div:not(:nth-child(3)) { background: var(--arena-panel) !important; border-color: var(--arena-line) !important; }
+    @media (prefers-reduced-motion: reduce) { #arena-fx span { display: none; } }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -811,7 +821,7 @@
       </div>
 
       <!-- Shop Items Grid -->
-      <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      <div style="max-height:60vh;max-height:60dvh;overflow-y:auto" class="space-y-4"><div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div><div id="shop-arenas"></div></div>
     </div>
   </div>
 
@@ -1342,6 +1352,8 @@
           ownedBadges: playerProfile.ownedBadges,
           equippedBadge: playerProfile.equippedBadge,
           customDeck: playerProfile.customDeck,
+          arena: playerProfile.arena || '',
+          ownedArenas: playerProfile.ownedArenas || [],
           extraDeck: sanitizeExtra(playerProfile.extraDeck),
           onlineMatches: playerProfile.onlineMatches || 0,
           onlineWins: playerProfile.onlineWins || 0,
@@ -1486,6 +1498,8 @@
         ownedBadges: data.ownedBadges || [],
         equippedBadge: data.equippedBadge || null,
         extraDeck: data.extraDeck,
+        arena: data.arena || '',
+        ownedArenas: data.ownedArenas || [],
         onlineMatches: data.onlineMatches || 0,
         onlineWins: data.onlineWins || 0,
         checkinDay: data.checkinDay || 0,
@@ -5011,6 +5025,81 @@
       });
       document.body.appendChild(layer);
     }
+
+    // ==================== SÂN ĐẤU THEO CHỦ ĐỀ ====================
+    // [tên, giá, màu nền trên, màu nền dưới, viền, biểu tượng bay, bay lên]
+    const ARENAS = {
+      hoa: ['Hỏa Ngục', 5000, '#5b0d0d', '#170303', '#f87171', '🔥', true],
+      thuy: ['Đại Dương', 5000, '#0b3a75', '#020b1d', '#60a5fa', '🫧', true],
+      tho: ['Núi Đá', 5000, '#5a3a17', '#150d04', '#d6a15f', '🪨', false],
+      phong: ['Rừng Gió', 5000, '#0f4d2a', '#02140a', '#4ade80', '🍃', false],
+      quang: ['Thánh Điện', 5000, '#6b5608', '#1b1602', '#fde047', '✨', true],
+      am: ['Bóng Đêm', 5000, '#1d1430', '#000000', '#7c6aa6', '🦇', true],
+      bang: ['Băng Giá', 5000, '#0e5a6e', '#03171d', '#a5f3fc', '❄️', false],
+      thuong: ['Đấu Trường Cổ', 5000, '#4b4b52', '#121214', '#d1d5db', '⚔️', false],
+      tet2027: ['Happy New Year 2027', 0, '#7f1020', '#1a0308', '#fbbf24', '🎆 🎉 🧧 ✨', false]
+    };
+    function applyArena() {
+      const a = ARENAS[playerProfile?.arena];
+      let fx = document.getElementById('arena-fx');
+      if (!fx) { fx = document.createElement('div'); fx.id = 'arena-fx'; fx.setAttribute('aria-hidden', 'true'); document.body.appendChild(fx); }
+      fx.innerHTML = '';
+      if (!a) { delete document.body.dataset.arena; return; }
+      const [, , top, bottom, line, icons, rise] = a;
+      document.body.dataset.arena = playerProfile.arena;
+      document.body.style.setProperty('--arena-bg', `radial-gradient(circle at 50% 30%, ${top}, ${bottom}) fixed`);
+      document.body.style.setProperty('--arena-panel', `${bottom}b3`);
+      document.body.style.setProperty('--arena-line', `${line}99`);
+      fx.className = rise ? 'rise' : '';
+      const list = icons.split(' ');
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement('span');
+        p.textContent = list[i % list.length];
+        p.style.cssText = `left:${(i * 37) % 100}%;font-size:${14 + (i % 4) * 5}px;animation-duration:${9 + i % 7}s;animation-delay:-${(i * 1.7) % 12}s`;
+        fx.appendChild(p);
+      }
+      if (playerProfile.arena === 'tet2027') fx.insertAdjacentHTML('beforeend', '<b class="font-epic">HAPPY NEW YEAR 2027</b>');
+    }
+
+    let arenaConfirm = null;
+    function renderArenaShop() {
+      const owned = playerProfile.ownedArenas || [];
+      document.getElementById('shop-arenas').innerHTML = '<p class="text-sm font-black text-amber-300 mb-2">🏟️ Sân Đấu</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+        Object.entries(ARENAS).map(([id, [name, price, top, bottom, line, icons]]) => {
+          const have = price === 0 || owned.includes(id), on = playerProfile.arena === id;
+          const label = on ? '✓ Đang dùng (bấm để bỏ)' : have ? 'Sử dụng' : arenaConfirm === id ? 'Bấm lần nữa để mua' : `Mua ${price.toLocaleString('vi-VN')} 🪙`;
+          return `<div class="rounded-xl border-2 p-2 space-y-2" style="border-color:${line};background:linear-gradient(135deg,${top},${bottom})">
+            <p class="text-xs font-bold text-white">${icons.split(' ')[0]} ${name}${price === 0 ? ' • Miễn phí' : ''}</p>
+            <button type="button" onclick="pickArena('${id}')" class="w-full py-1.5 rounded-lg bg-black/60 text-white text-xs font-bold">${label}</button></div>`;
+        }).join('') + '</div>';
+    }
+    window.pickArena = async function(id) {
+      const a = ARENAS[id];
+      if (!a || !currentAccountKey) return;
+      playerProfile.ownedArenas = playerProfile.ownedArenas || [];
+      if (a[1] > 0 && !playerProfile.ownedArenas.includes(id)) {
+        if (playerProfile.gold < a[1]) return showInfoModal('Không Đủ Vàng', `Sân này giá ${a[1].toLocaleString('vi-VN')} Vàng.`);
+        if (arenaConfirm !== id) { arenaConfirm = id; return renderArenaShop(); }
+        playerProfile.gold -= a[1];
+        playerProfile.ownedArenas.push(id);
+        playerProfile.arena = id;
+        playSfx('coin');
+      } else {
+        playerProfile.arena = playerProfile.arena === id ? '' : id;
+      }
+      arenaConfirm = null;
+      applyArena();
+      applyProfileUI();
+      renderShopItems();
+      await saveProfileToCloud();
+    };
+    const baseShop = window.openShop;
+    window.openShop = function() { arenaConfirm = null; baseShop(); renderArenaShop(); };
+    const baseShopItems = renderShopItems;
+    renderShopItems = function() { baseShopItems(); renderArenaShop(); };
+    // Mỗi lần vào trận thì dùng sân của tài khoản đang đăng nhập
+    new MutationObserver(() => { if (!document.getElementById('screen-duel').classList.contains('hidden')) applyArena(); })
+      .observe(document.getElementById('screen-duel'), { attributes: true, attributeFilter: ['class'] });
 
     restoreSession();
   </script>
