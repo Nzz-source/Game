@@ -234,12 +234,20 @@
     /* Sân đấu theo chủ đề */
     #arena-fx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; display: none; }
     body.in-duel #arena-fx { display: block; }
-    #arena-fx span { position: absolute; top: -8%; animation: arena-drift linear infinite; opacity: .55; }
+    #arena-fx span { position: absolute; top: -8%; animation: arena-drift linear infinite; opacity: .85; }
     #arena-fx.rise span { animation-direction: reverse; }
-    #arena-fx b { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: clamp(22px, 6vw, 64px); color: #fde68a; opacity: .16; }
+    #arena-fx b { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: clamp(22px, 6vw, 64px); color: #fff3b0; opacity: .5; text-shadow: 0 0 18px #f59e0b; top: auto; bottom: 6px; }
     @keyframes arena-drift { from { transform: translateY(0) rotate(0); } to { transform: translateY(120vh) rotate(220deg); } }
     body.in-duel[data-arena] { background: var(--arena-bg) !important; }
-    body.in-duel[data-arena] #screen-duel > div:not(:nth-child(3)) { background: var(--arena-panel) !important; border-color: var(--arena-line) !important; }
+    /* chỉ tô 3 khung: thanh trên (2), sàn đấu (4), khu bài của bạn (5) */
+    body.in-duel[data-arena] #screen-duel > :is(:nth-child(2), :nth-child(4), :nth-child(5)) { background: var(--arena-panel) !important; border: 2px solid var(--arena-line) !important; box-shadow: 0 0 22px var(--arena-glow), inset 0 0 40px rgba(255,255,255,.07); }
+    body.in-duel[data-arena] #screen-duel > :nth-child(4) { background: var(--arena-pattern), var(--arena-panel) !important; }
+    body.in-duel[data-arena] :is(#my-monster-zones, #opp-monster-zones, #my-st-zones, #opp-st-zones) > * { border-color: var(--arena-line) !important; background-color: rgba(0,0,0,.28); color: #fff !important; }
+    body.in-duel[data-arena] :is(#my-monster-zones, #opp-monster-zones, #my-st-zones, #opp-st-zones) > * * { text-shadow: 0 1px 3px #000; }
+    body.in-duel[data-arena] :is(#my-monster-zones, #opp-monster-zones, #my-st-zones, #opp-st-zones) > * > span:only-child { color: #fff !important; opacity: .85; }
+    body.in-duel[data-arena="tet2027"] #screen-duel > :nth-child(3)::after { content: '🎆 HAPPY NEW YEAR 2027'; align-self: center; margin-left: 14px; padding: 4px 12px; border-radius: 999px; background: #7c0d18; border: 2px solid #ffd75e; color: #ffe89a; font-weight: 900; font-size: 13px; }
+    body.in-duel[data-arena] #screen-duel > :nth-child(2) > :nth-child(2) { background: rgba(10,10,20,.7); border-radius: 14px; padding: 4px 10px; }
+    body.in-duel[data-arena] header { background: rgba(10,10,20,.82) !important; }
     @media (prefers-reduced-motion: reduce) { #arena-fx span { display: none; } }
   </style>
 </head>
@@ -5002,6 +5010,114 @@
     };
     const baseOppClick = window.onOppMonsterZoneClick;
     window.onOppMonsterZoneClick = function(idx) {
+      const m = gameState?.opp.monsters[idx];
+      if (m && !document.body.classList.contains('inked') && !(isMyTurn() && gameState.phase === 'BATTLE')) return showCardInfo(m);
+      return baseOppClick(idx);
+    };
+
+    // Số lá trong kho và các lá bay trang trí ở sảnh
+    document.querySelectorAll('.pool-count').forEach(el => el.textContent = CARD_DB.filter(c => !c.extra).length);
+    document.querySelectorAll('.all-count').forEach(el => el.textContent = CARD_DB.length);
+    {
+      const layer = document.createElement('div');
+      layer.id = 'float-cards';
+      layer.setAttribute('aria-hidden', 'true');
+      const pool = CARD_DB.filter(c => c.type === 'monster').sort(() => Math.random() - 0.5);
+      // [trái %, trên %, góc nghiêng]: xếp dọc hai bên để không che nội dung
+      [[3, 8, -14], [14, 30, 9], [5, 55, 12], [15, 78, -8], [91, 10, 13], [81, 32, -10], [90, 58, -13], [80, 80, 8]].forEach(([x, y, tilt], i) => {
+        const card = pool[i], el = document.createElement('div');
+        el.className = getCardFrameClass(card);
+        el.style.cssText = `left:${x}%;top:${y}%;--tilt:${tilt}deg;--time:${5 + i % 4}s;--delay:-${i * 1.3}s`;
+        el.innerHTML = `<span>${card.art}</span><b>${card.name}</b>`;
+        layer.appendChild(el);
+      });
+      document.body.appendChild(layer);
+    }
+
+    // ==================== SÂN ĐẤU THEO CHỦ ĐỀ ====================
+    // [tên, giá, màu nền trên, màu nền dưới, viền, biểu tượng bay, bay lên]
+    const ARENAS = {
+      hoa: ['Hỏa Ngục', 5000, '#e0431f', '#7c1a12', '#ffb38a', '🔥', true],
+      thuy: ['Đại Dương', 5000, '#1e8be0', '#0c3f86', '#a8dcff', '🫧', true],
+      tho: ['Núi Đá', 5000, '#b9853f', '#6b4519', '#ffe0ac', '🪨', false],
+      phong: ['Rừng Gió', 5000, '#23a35a', '#0e5a33', '#b5f5c9', '🍃', false],
+      quang: ['Thánh Điện', 5000, '#c9a21a', '#7a5c08', '#fff3a8', '✨', true],
+      am: ['Bóng Đêm', 5000, '#6d47a8', '#2a1a4a', '#d3bcff', '🦇', true],
+      bang: ['Băng Giá', 5000, '#27b3cf', '#11637c', '#dcfbff', '❄️', false],
+      thuong: ['Đấu Trường Cổ', 5000, '#8b8d99', '#45464f', '#f1f1f4', '⚔️', false],
+      tet2027: ['Happy New Year 2027', 0, '#e8262f', '#93101f', '#ffd75e', '🎆 🎉 🧧 ✨', false]
+    };
+    function applyArena() {
+      const a = ARENAS[playerProfile?.arena];
+      let fx = document.getElementById('arena-fx');
+      if (!fx) { fx = document.createElement('div'); fx.id = 'arena-fx'; fx.setAttribute('aria-hidden', 'true'); document.body.appendChild(fx); }
+      fx.innerHTML = '';
+      if (!a) { delete document.body.dataset.arena; return; }
+      const [, , top, bottom, line, icons, rise] = a;
+      document.body.dataset.arena = playerProfile.arena;
+      // họa tiết: lưới thoi và biểu tượng của hệ lặp lại
+      const marks = icons.split(' ');
+      const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><path d="M60 4L116 60 60 116 4 60Z M60 30L90 60 60 90 30 60Z" fill="none" stroke="${line}" stroke-opacity=".28" stroke-width="1.5"/><text x="60" y="68" font-size="22" text-anchor="middle" opacity=".3">${marks[0]}</text><text x="0" y="12" font-size="20" opacity=".25">${marks[marks.length - 1]}</text></svg>`;
+      const pattern = `url("data:image/svg+xml,${encodeURIComponent(tile)}")`;
+      document.body.style.setProperty('--arena-pattern', pattern);
+      document.body.style.setProperty('--arena-bg', `${pattern}, radial-gradient(circle at 50% 30%, ${top}, ${bottom}) fixed`);
+      document.body.style.setProperty('--arena-panel', `linear-gradient(160deg, ${top}d9, ${bottom}e6)`);
+      document.body.style.setProperty('--arena-line', line);
+      document.body.style.setProperty('--arena-glow', `${line}66`);
+      fx.className = rise ? 'rise' : '';
+      const list = playerProfile.arena === 'tet2027' ? ['🏮', '🎆', '🧧', '✨', '🌸', '🎉'] : icons.split(' ');
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement('span');
+        p.textContent = list[i % list.length];
+        p.style.cssText = `left:${(i * 37) % 100}%;font-size:${14 + (i % 4) * 5}px;animation-duration:${9 + i % 7}s;animation-delay:-${(i * 1.7) % 12}s`;
+        fx.appendChild(p);
+      }
+    }
+
+    let arenaConfirm = null;
+    function renderArenaShop() {
+      const owned = playerProfile.ownedArenas || [];
+      document.getElementById('shop-arenas').innerHTML = '<p class="text-sm font-black text-amber-300 mb-2">🏟️ Sân Đấu</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+        Object.entries(ARENAS).map(([id, [name, price, top, bottom, line, icons]]) => {
+          const have = price === 0 || owned.includes(id), on = playerProfile.arena === id;
+          const label = on ? '✓ Đang dùng (bấm để bỏ)' : have ? 'Sử dụng' : arenaConfirm === id ? 'Bấm lần nữa để mua' : `Mua ${price.toLocaleString('vi-VN')} 🪙`;
+          return `<div class="rounded-xl border-2 p-2 space-y-2" style="border-color:${line};background:linear-gradient(135deg,${top},${bottom})">
+            <p class="text-xs font-bold text-white">${icons.split(' ')[0]} ${name}${price === 0 ? ' • Miễn phí' : ''}</p>
+            <button type="button" onclick="pickArena('${id}')" class="w-full py-1.5 rounded-lg bg-black/60 text-white text-xs font-bold">${label}</button></div>`;
+        }).join('') + '</div>';
+    }
+    window.pickArena = async function(id) {
+      const a = ARENAS[id];
+      if (!a || !currentAccountKey) return;
+      playerProfile.ownedArenas = playerProfile.ownedArenas || [];
+      if (a[1] > 0 && !playerProfile.ownedArenas.includes(id)) {
+        if (playerProfile.gold < a[1]) return showInfoModal('Không Đủ Vàng', `Sân này giá ${a[1].toLocaleString('vi-VN')} Vàng.`);
+        if (arenaConfirm !== id) { arenaConfirm = id; return renderArenaShop(); }
+        playerProfile.gold -= a[1];
+        playerProfile.ownedArenas.push(id);
+        playerProfile.arena = id;
+        playSfx('coin');
+      } else {
+        playerProfile.arena = playerProfile.arena === id ? '' : id;
+      }
+      arenaConfirm = null;
+      applyArena();
+      applyProfileUI();
+      renderShopItems();
+      await saveProfileToCloud();
+    };
+    const baseShop = window.openShop;
+    window.openShop = function() { arenaConfirm = null; baseShop(); renderArenaShop(); };
+    const baseShopItems = renderShopItems;
+    renderShopItems = function() { baseShopItems(); renderArenaShop(); };
+    // Mỗi lần vào trận thì dùng sân của tài khoản đang đăng nhập
+    new MutationObserver(() => { if (!document.getElementById('screen-duel').classList.contains('hidden')) applyArena(); })
+      .observe(document.getElementById('screen-duel'), { attributes: true, attributeFilter: ['class'] });
+
+    restoreSession();
+  </script>
+</body>
+</html>    window.onOppMonsterZoneClick = function(idx) {
       const m = gameState?.opp.monsters[idx];
       if (m && !document.body.classList.contains('inked') && !(isMyTurn() && gameState.phase === 'BATTLE')) return showCardInfo(m);
       return baseOppClick(idx);
