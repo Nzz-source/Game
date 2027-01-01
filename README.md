@@ -5117,6 +5117,218 @@
     restoreSession();
   </script>
 </body>
+</html>    resolveSpellEffect = function(card, owner, ...rest) {
+      const p = pendingPick;
+      if (owner !== 'me' || !p || p.name !== card.name) return baseResolve(card, owner, ...rest);
+      pendingPick = null;
+      withOnly(p.pool, p.chosen, () => baseResolve(card, owner, ...rest));
+    };
+    const baseSummon = triggerOnSummonEffect;
+    triggerOnSummonEffect = function(m, owner) {
+      const pool = owner === 'me' ? TARGETS[m.name]?.(m) : null;
+      if (!pool?.length) return baseSummon(m, owner);
+      pickCards(`${m.name}: chọn mục tiêu`, pool, pickCount(m.name)).then(chosen => {
+        if (!chosen) return;
+        withOnly(pool, chosen, () => baseSummon(m, owner));
+        updateUI(); if (gameState.isOnline) syncOnlineState();
+      });
+    };
+
+    const baseUse = window.useHandCard;
+    window.useHandCard = async function(idx, mode) {
+      const card = gameState?.me.hand[idx], match = gameState;
+      if (!card || !isMyTurn() || gameState.phase !== 'MAIN') return;
+      closeActionModal();
+      pendingTribute = pendingPick = null;
+      if (card.type === 'monster' && mode !== 'SET') {
+        const need = card.level >= 7 ? 2 : (card.level >= 6 ? 1 : 0);
+        if (need && !gameState.me.normalSummoned && myMons().length >= need) {
+          pendingTribute = await pickCards(`Hiến tế để triệu hồi ${card.name}`, myMons(), need);
+          if (!pendingTribute) return;
+        }
+      } else if (mode === 'ACTIVATE' && TARGETS[card.name]) {
+        const pool = TARGETS[card.name]();
+        if (pool.length) {
+          const chosen = await pickCards(`${card.name}: chọn mục tiêu`, pool, pickCount(card.name));
+          if (!chosen) return;
+          pendingPick = { name: card.name, pool, chosen };
+        }
+      }
+      const now = gameState === match ? gameState.me.hand.indexOf(card) : -1;
+      if (now >= 0) baseUse(now, mode);
+    };
+
+    // Kỹ năng: cd = số lượt chờ (mỗi vòng 2 lượt). pool = mục tiêu phải chọn
+    const enemy = s => s === 'me' ? 'opp' : 'me';
+    const top = list => [...list].sort((a, b) => b.atk - a.atk);
+    const mons = s => gameState[s].monsters.filter(Boolean);
+    const bounce = (s, t) => { const z = gameState[s].monsters.indexOf(t); if (z < 0) return; gameState[s].monsters[z] = null; if (!t.extra) gameState[s].hand.push(cloneCard(t.id)); };
+    const kill = (s, c) => { const z = gameState[s].monsters.indexOf(c); if (z >= 0) destroyMonster(s, z); };
+    const SKILLS = {
+      'Mực đen': { label: 'Phun Mực', cd: 4, run: (m, s) => gameState[enemy(s)].inkUntil = gameState.turn + 2 },
+      'Nữ Hoàng Đại Dương': { label: 'Sóng Thần: trả 1 quái về tay', cd: 4, pool: s => mons(enemy(s)), run: (m, s, t) => bounce(enemy(s), t) },
+      'Pháp Sư Giông Tố': { label: 'Gió Lốc: trả 1 quái về tay', cd: 4, pool: s => mons(enemy(s)), run: (m, s, t) => bounce(enemy(s), t) },
+      'Golem Đất': { label: 'Ném Đất: -200/-200', cd: 6, pool: s => mons(enemy(s)), run: (m, s, t) => { t.atk = Math.max(0, t.atk - 200); t.def = Math.max(0, t.def - 200); } },
+      'Chiến Giáp Ultra Ultimate': { label: 'Tâm Quang: -1000 LP, +1000 ATK', cd: 4, can: s => gameState[s].lp > 1000, run: (m, s) => { dealDamage(s, 1000); m.tempAtk += 1000; } },
+      'Đại Pháp Sư Tà Thuật': { label: 'Rút bài theo số quái Ám địch', cd: 4, can: s => mons(enemy(s)).some(x => x.element === 'Ám'), run: (m, s) => mons(enemy(s)).filter(x => x.element === 'Ám').forEach(() => drawCard(gameState, s, false)) },
+      'Yeti': { label: 'Phủ Kỳ Băng', cd: 6, run: (m, s) => mons(enemy(s)).forEach(addIce) },
+      'Tam Linh Luân Hồi Thú': { label: 'Vũ Điệu Của Lửa: -2000 LP', cd: 6, run: (m, s) => dealDamage(enemy(s), 2000) },
+      'Albert Einstein': { label: 'Thuyết Tương Đối: -30% LP (1 lần)', cd: 999, run: (m, s) => dealDamage(enemy(s), Math.floor(gameState[enemy(s)].lp * 0.3)) },
+      'Kỵ Sĩ Tinh Vân Nava': { label: 'Gia Tốc Vạn Niên: rút 3 lá', cd: 6, run: (m, s) => { for (let i = 0; i < 3; i++) drawCard(gameState, s, false); } },
+      'Phi Cơ Không Kích': { label: 'Tự hủy, phá 1 bài úp', cd: 1, pool: s => gameState[enemy(s)].st.filter(Boolean),
+        run: (m, s, t) => { const f = gameState[enemy(s)]; f.st[f.st.indexOf(t)] = null; f.grave.push(t); kill(s, m); } },
+      'Tàu Ngầm Hạt Nhân': { label: 'Hiến tế quái Thủy: +600/+500', cd: 2, pool: (s, m) => mons(s).filter(x => x !== m && x.element === 'Thủy'), run: (m, s, t) => { kill(s, t); m.tempAtk += 600; m.tempDef += 500; } },
+      'Cỗ Máy Tái Chế Hồn': { label: 'Hiến tế 1 quái, lấy quái Ám 6 sao', cd: 2, pool: (s, m) => mons(s).filter(x => x !== m), can: s => gameState[s].deck.some(c => c.element === 'Ám' && c.level === 6),
+        run: (m, s, t) => { kill(s, t); gameState[s].hand.push(takeRandom(gameState[s].deck, c => c.element === 'Ám' && c.level === 6)); } },
+      'Thiên Thần Bão Tố': { label: 'Hiến tế quái Phong: quái Phong đánh thêm', cd: 2, pool: (s, m) => mons(s).filter(x => x !== m && x.element === 'Phong'),
+        run: (m, s, t) => { kill(s, t); mons(s).filter(x => x.element === 'Phong').forEach(x => x.attacksLeft++); } }
+    };
+    const skillReady = (m, s) => {
+      const k = SKILLS[m.name];
+      return !!k && gameState.turn >= (m.readyTurn || 0) && (!k.can || k.can(s)) && (!k.pool || k.pool(s, m).length > 0);
+    };
+    function runSkill(m, s, target) {
+      m.readyTurn = gameState.turn + SKILLS[m.name].cd;
+      showBanner(`✨ ${m.name}: ${SKILLS[m.name].label}`, 'purple');
+      SKILLS[m.name].run(m, s, target);
+      updateUI();
+    }
+    function aiSkills() {
+      mons('opp').forEach(m => { if (!gameState.over && gameState.opp.monsters.includes(m) && skillReady(m, 'opp')) runSkill(m, 'opp', SKILLS[m.name].pool && top(SKILLS[m.name].pool('opp', m))[0]); });
+    }
+
+    // Bảng thông tin lá bài
+    window.showCardInfo = function(card, actions = []) {
+      const box = modalBox('modal-cardinfo');
+      box.innerHTML = renderCardLarge(card);
+      actions.forEach(([text, fn]) => addButton(box, text, () => { closeBox('modal-cardinfo'); fn(); }, 'bg-emerald-600'));
+      addButton(box, 'Đóng', () => closeBox('modal-cardinfo'));
+    };
+    const baseMyClick = window.onMyMonsterClick;
+    window.onMyMonsterClick = function(idx) {
+      const m = gameState?.me.monsters[idx];
+      if (!m || document.body.classList.contains('inked') || (isMyTurn() && gameState.phase === 'BATTLE')) return baseMyClick(idx);
+      const actions = [];
+      if (isMyTurn() && gameState.phase === 'MAIN') actions.push([m.pos === 'ATK' ? '🛡️ Chuyển sang thế Phòng Thủ' : '⚔️ Chuyển sang thế Tấn Công', () => {
+        if (isMyTurn() && gameState.phase === 'MAIN' && gameState.me.monsters[idx] === m) baseMyClick(idx);
+      }]);
+      if (isMyTurn() && gameState.phase === 'MAIN' && skillReady(m, 'me')) actions.push([`✨ Dùng kỹ năng: ${SKILLS[m.name].label}`, async () => {
+        const k = SKILLS[m.name], chosen = k.pool ? await pickCards(k.label, k.pool('me', m)) : [];
+        if (!chosen || !gameState.me.monsters.includes(m) || !isMyTurn()) return;
+        runSkill(m, 'me', chosen[0]);
+        if (gameState.isOnline) syncOnlineState();
+      }]);
+      showCardInfo(m, actions);
+    };
+    const baseOppClick = window.onOppMonsterZoneClick;
+    window.onOppMonsterZoneClick = function(idx) {
+      const m = gameState?.opp.monsters[idx];
+      if (m && !document.body.classList.contains('inked') && !(isMyTurn() && gameState.phase === 'BATTLE')) return showCardInfo(m);
+      return baseOppClick(idx);
+    };
+
+    // Số lá trong kho và các lá bay trang trí ở sảnh
+    document.querySelectorAll('.pool-count').forEach(el => el.textContent = CARD_DB.filter(c => !c.extra).length);
+    document.querySelectorAll('.all-count').forEach(el => el.textContent = CARD_DB.length);
+    {
+      const layer = document.createElement('div');
+      layer.id = 'float-cards';
+      layer.setAttribute('aria-hidden', 'true');
+      const pool = CARD_DB.filter(c => c.type === 'monster').sort(() => Math.random() - 0.5);
+      // [trái %, trên %, góc nghiêng]: xếp dọc hai bên để không che nội dung
+      [[3, 8, -14], [14, 30, 9], [5, 55, 12], [15, 78, -8], [91, 10, 13], [81, 32, -10], [90, 58, -13], [80, 80, 8]].forEach(([x, y, tilt], i) => {
+        const card = pool[i], el = document.createElement('div');
+        el.className = getCardFrameClass(card);
+        el.style.cssText = `left:${x}%;top:${y}%;--tilt:${tilt}deg;--time:${5 + i % 4}s;--delay:-${i * 1.3}s`;
+        el.innerHTML = `<span>${card.art}</span><b>${card.name}</b>`;
+        layer.appendChild(el);
+      });
+      document.body.appendChild(layer);
+    }
+
+    // ==================== SÂN ĐẤU THEO CHỦ ĐỀ ====================
+    // [tên, giá, màu nền trên, màu nền dưới, viền, biểu tượng bay, bay lên]
+    const ARENAS = {
+      hoa: ['Hỏa Ngục', 5000, '#e0431f', '#7c1a12', '#ffb38a', '🔥', true],
+      thuy: ['Đại Dương', 5000, '#1e8be0', '#0c3f86', '#a8dcff', '🫧', true],
+      tho: ['Núi Đá', 5000, '#b9853f', '#6b4519', '#ffe0ac', '🪨', false],
+      phong: ['Rừng Gió', 5000, '#23a35a', '#0e5a33', '#b5f5c9', '🍃', false],
+      quang: ['Thánh Điện', 5000, '#c9a21a', '#7a5c08', '#fff3a8', '✨', true],
+      am: ['Bóng Đêm', 5000, '#6d47a8', '#2a1a4a', '#d3bcff', '🦇', true],
+      bang: ['Băng Giá', 5000, '#27b3cf', '#11637c', '#dcfbff', '❄️', false],
+      thuong: ['Đấu Trường Cổ', 5000, '#8b8d99', '#45464f', '#f1f1f4', '⚔️', false],
+      tet2027: ['Happy New Year 2027', 0, '#e8262f', '#93101f', '#ffd75e', '🎆 🎉 🧧 ✨', false]
+    };
+    function applyArena() {
+      const a = ARENAS[playerProfile?.arena];
+      let fx = document.getElementById('arena-fx');
+      if (!fx) { fx = document.createElement('div'); fx.id = 'arena-fx'; fx.setAttribute('aria-hidden', 'true'); document.body.appendChild(fx); }
+      fx.innerHTML = '';
+      if (!a) { delete document.body.dataset.arena; return; }
+      const [, , top, bottom, line, icons, rise] = a;
+      document.body.dataset.arena = playerProfile.arena;
+      // họa tiết: lưới thoi và biểu tượng của hệ lặp lại
+      const marks = icons.split(' ');
+      const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><path d="M60 4L116 60 60 116 4 60Z M60 30L90 60 60 90 30 60Z" fill="none" stroke="${line}" stroke-opacity=".28" stroke-width="1.5"/><text x="60" y="68" font-size="22" text-anchor="middle" opacity=".3">${marks[0]}</text><text x="0" y="12" font-size="20" opacity=".25">${marks[marks.length - 1]}</text></svg>`;
+      const pattern = `url("data:image/svg+xml,${encodeURIComponent(tile)}")`;
+      document.body.style.setProperty('--arena-pattern', pattern);
+      document.body.style.setProperty('--arena-bg', `${pattern}, radial-gradient(circle at 50% 30%, ${top}, ${bottom}) fixed`);
+      document.body.style.setProperty('--arena-panel', `linear-gradient(160deg, ${top}d9, ${bottom}e6)`);
+      document.body.style.setProperty('--arena-line', line);
+      document.body.style.setProperty('--arena-glow', `${line}66`);
+      fx.className = rise ? 'rise' : '';
+      const list = playerProfile.arena === 'tet2027' ? ['🏮', '🎆', '🧧', '✨', '🌸', '🎉'] : icons.split(' ');
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement('span');
+        p.textContent = list[i % list.length];
+        p.style.cssText = `left:${(i * 37) % 100}%;font-size:${14 + (i % 4) * 5}px;animation-duration:${9 + i % 7}s;animation-delay:-${(i * 1.7) % 12}s`;
+        fx.appendChild(p);
+      }
+    }
+
+    let arenaConfirm = null;
+    function renderArenaShop() {
+      const owned = playerProfile.ownedArenas || [];
+      document.getElementById('shop-arenas').innerHTML = '<p class="text-sm font-black text-amber-300 mb-2">🏟️ Sân Đấu</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+        Object.entries(ARENAS).map(([id, [name, price, top, bottom, line, icons]]) => {
+          const have = price === 0 || owned.includes(id), on = playerProfile.arena === id;
+          const label = on ? '✓ Đang dùng (bấm để bỏ)' : have ? 'Sử dụng' : arenaConfirm === id ? 'Bấm lần nữa để mua' : `Mua ${price.toLocaleString('vi-VN')} 🪙`;
+          return `<div class="rounded-xl border-2 p-2 space-y-2" style="border-color:${line};background:linear-gradient(135deg,${top},${bottom})">
+            <p class="text-xs font-bold text-white">${icons.split(' ')[0]} ${name}${price === 0 ? ' • Miễn phí' : ''}</p>
+            <button type="button" onclick="pickArena('${id}')" class="w-full py-1.5 rounded-lg bg-black/60 text-white text-xs font-bold">${label}</button></div>`;
+        }).join('') + '</div>';
+    }
+    window.pickArena = async function(id) {
+      const a = ARENAS[id];
+      if (!a || !currentAccountKey) return;
+      playerProfile.ownedArenas = playerProfile.ownedArenas || [];
+      if (a[1] > 0 && !playerProfile.ownedArenas.includes(id)) {
+        if (playerProfile.gold < a[1]) return showInfoModal('Không Đủ Vàng', `Sân này giá ${a[1].toLocaleString('vi-VN')} Vàng.`);
+        if (arenaConfirm !== id) { arenaConfirm = id; return renderArenaShop(); }
+        playerProfile.gold -= a[1];
+        playerProfile.ownedArenas.push(id);
+        playerProfile.arena = id;
+        playSfx('coin');
+      } else {
+        playerProfile.arena = playerProfile.arena === id ? '' : id;
+      }
+      arenaConfirm = null;
+      applyArena();
+      applyProfileUI();
+      renderShopItems();
+      await saveProfileToCloud();
+    };
+    const baseShop = window.openShop;
+    window.openShop = function() { arenaConfirm = null; baseShop(); renderArenaShop(); };
+    const baseShopItems = renderShopItems;
+    renderShopItems = function() { baseShopItems(); renderArenaShop(); };
+    // Mỗi lần vào trận thì dùng sân của tài khoản đang đăng nhập
+    new MutationObserver(() => { if (!document.getElementById('screen-duel').classList.contains('hidden')) applyArena(); })
+      .observe(document.getElementById('screen-duel'), { attributes: true, attributeFilter: ['class'] });
+
+    restoreSession();
+  </script>
+</body>
 </html>
  
  
