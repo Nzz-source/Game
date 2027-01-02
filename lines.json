@@ -1,0 +1,236 @@
+[
+ {
+  "id": "ai_start_01",
+  "character": "AI",
+  "scene": "start",
+  "text": "Haha trận chiến nay thật tuyệt vời",
+  "subtitle": "Haha trận chiến nay thật tuyệt vời",
+  "notes": "",
+  "audio": "voice/ai_start_01.mp3"
+ },
+ {
+  "id": "ai_start_02",
+  "character": "AI",
+  "scene": "start",
+  "text": "Ngươi đến đây để thách thức ta ?",
+  "subtitle": "Ngươi đến đây để thách thức ta ?",
+  "notes": "",
+  "audio": "voice/ai_start_02.mp3"
+ },
+ {
+  "id": "ai_start_03",
+  "character": "AI",
+  "scene": "start",
+  "text": "Đừng làm ta thất vọng người chơi à",
+  "subtitle": "Đừng làm ta thất vọng người chơi à",
+  "notes": "",
+  "audio": "voice/ai_start_03.mp3"
+ },
+ {
+  "id": "ai_start_04",
+  "character": "AI",
+  "scene": "start",
+  "text": "Đã lâu rồi mới có kẻ thách thức ta",
+  "subtitle": "Đã lâu rồi mới có kẻ thách thức ta",
+  "notes": "",
+  "audio": "voice/ai_start_04.mp3"
+ },
+ {
+  "id": "ai_draw_01",
+  "character": "AI",
+  "scene": "draw",
+  "text": "Rút bài !!",
+  "subtitle": "Rút bài !!",
+  "notes": "",
+  "audio": "voice/ai_draw_01.mp3"
+ },
+ {
+  "id": "ai_draw_02",
+  "character": "AI",
+  "scene": "draw",
+  "text": "Ta tin vào lá này",
+  "subtitle": "Ta tin vào lá này",
+  "notes": "",
+  "audio": "voice/ai_draw_02.mp3"
+ },
+ {
+  "id": "ai_draw_03",
+  "character": "AI",
+  "scene": "draw",
+  "text": "Đây rồi haha !!",
+  "subtitle": "Đây rồi haha !!",
+  "notes": "",
+  "audio": "voice/ai_draw_03.mp3"
+ },
+ {
+  "id": "ai_set_01",
+  "character": "AI",
+  "scene": "set",
+  "text": "Ta úp lá này",
+  "subtitle": "Ta úp lá này",
+  "notes": "",
+  "audio": "voice/ai_set_01.mp3"
+ },
+ {
+  "id": "ai_set_02",
+  "character": "AI",
+  "scene": "set",
+  "text": "Ta sẽ cho ngươi xem cái bẫy đã chuẩn bị",
+  "subtitle": "Ta sẽ cho ngươi xem cái bẫy đã chuẩn bị",
+  "notes": "",
+  "audio": "voice/ai_set_02.mp3"
+ },
+ {
+  "id": "ai_set_03",
+  "character": "AI",
+  "scene": "set",
+  "text": "Sẳn sàng chưa người chơi",
+  "subtitle": "Sẳn sàng chưa người chơi",
+  "notes": "",
+  "audio": "voice/ai_set_03.mp3"
+ },
+ {
+  "id": "ai_attack_01",
+  "character": "AI",
+  "scene": "attack",
+  "text": "Quái thú của ta tấn công mau",
+  "subtitle": "Quái thú của ta tấn công mau",
+  "notes": "",
+  "audio": "voice/ai_attack_01.mp3"
+ },
+ {
+  "id": "ai_attack_02",
+  "character": "AI",
+  "scene": "attack",
+  "text": "Đây là đòn tấn công của ta",
+  "subtitle": "Đây là đòn tấn công của ta",
+  "notes": "",
+  "audio": "voice/ai_attack_02.mp3"
+ },
+ {
+  "id": "ai_attack_03",
+  "character": "AI",
+  "scene": "attack",
+  "text": "Tấn công đi quái thú của ta",
+  "subtitle": "Tấn công đi quái thú của ta",
+  "notes": "",
+  "audio": "voice/ai_attack_03.mp3"
+ },
+ {
+  "id": "ai_hurt_01",
+  "character": "AI",
+  "scene": "hurt",
+  "text": "Không quái thú của ta",
+  "subtitle": "Không quái thú của ta",
+  "notes": "",
+  "audio": "voice/ai_hurt_01.mp3"
+ },
+ {
+  "id": "ai_hurt_02",
+  "character": "AI",
+  "scene": "hurt",
+  "text": "Tại sao người dám !!",
+  "subtitle": "Tại sao người dám !!",
+  "notes": "",
+  "audio": "voice/ai_hurt_02.mp3"
+ },
+ {
+  "id": "ai_hurt_03",
+  "character": "AI",
+  "scene": "hurt",
+  "text": "Thù này ta sẽ trả ở lượt sau",
+  "subtitle": "Thù này ta sẽ trả ở lượt sau",
+  "notes": "",
+  "audio": "voice/ai_hurt_03.mp3"
+ },
+ {
+  "id": "ai_win_01",
+  "character": "AI",
+  "scene": "win",
+  "text": "Haha kẻ yếu đuối như người sao đáng thắng",
+  "subtitle": "Haha kẻ yếu đuối như người sao đáng thắng",
+  "notes": "",
+  "audio": "voice/ai_win_01.mp3"
+ },
+ {
+  "id": "ai_win_02",
+  "character": "AI",
+  "scene": "win",
+  "text": "Đúng như ta nghĩ người cần rèn luyện nhiều thêm đó",
+  "subtitle": "Đúng như ta nghĩ người cần rèn luyện nhiều thêm đó",
+  "notes": "",
+  "audio": "voice/ai_win_02.mp3"
+ },
+ {
+  "id": "ai_win_03",
+  "character": "AI",
+  "scene": "win",
+  "text": "Lại một chiến thắng vào bộ sưu tập",
+  "subtitle": "Lại một chiến thắng vào bộ sưu tập",
+  "notes": "",
+  "audio": "voice/ai_win_03.mp3"
+ },
+ {
+  "id": "ai_lose_01",
+  "character": "AI",
+  "scene": "lose",
+  "text": "AAA Tại sao chứ sai lầm sai lầm của ta",
+  "subtitle": "AAA Tại sao chứ sai lầm sai lầm của ta",
+  "notes": "",
+  "audio": "voice/ai_lose_01.mp3"
+ },
+ {
+  "id": "ai_lose_02",
+  "character": "AI",
+  "scene": "lose",
+  "text": "Được rồi chiến binh ta chấp nhận trận thua này",
+  "subtitle": "Được rồi chiến binh ta chấp nhận trận thua này",
+  "notes": "",
+  "audio": "voice/ai_lose_02.mp3"
+ },
+ {
+  "id": "ai_lose_03",
+  "character": "AI",
+  "scene": "lose",
+  "text": "Được lắm hay thách đấu 1 lần nữa nào",
+  "subtitle": "Được lắm hay thách đấu 1 lần nữa nào",
+  "notes": "",
+  "audio": "voice/ai_lose_03.mp3"
+ },
+ {
+  "id": "ai_idle_01",
+  "character": "AI",
+  "scene": "idle",
+  "text": "Thế trận này có lẽ rất khó",
+  "subtitle": "Thế trận này có lẽ rất khó",
+  "notes": "",
+  "audio": "voice/ai_idle_01.mp3"
+ },
+ {
+  "id": "ai_idle_02",
+  "character": "AI",
+  "scene": "idle",
+  "text": "Buồn ngủ quá ta muốn làm một giấc",
+  "subtitle": "Buồn ngủ quá ta muốn làm một giấc",
+  "notes": "",
+  "audio": "voice/ai_idle_02.mp3"
+ },
+ {
+  "id": "ai_idle_03",
+  "character": "AI",
+  "scene": "idle",
+  "text": "Tiếp tục đi người chơi hahaha",
+  "subtitle": "Tiếp tục đi người chơi hahaha",
+  "notes": "",
+  "audio": "voice/ai_idle_03.mp3"
+ },
+ {
+  "id": "ai_idle_04",
+  "character": "AI",
+  "scene": "idle",
+  "text": "Một trận chiến tuyệt vời nhỉ",
+  "subtitle": "Một trận chiến tuyệt vời nhỉ",
+  "notes": "",
+  "audio": "voice/ai_idle_04.mp3"
+ }
+]
