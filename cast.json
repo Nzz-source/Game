@@ -1,0 +1,19 @@
+[
+ {
+  "name": "AI (đối thủ)",
+  "description": "Đối thủ kiêu ngạo, giọng nam trầm vang, uy quyền, hay khiêu khích người chơi",
+  "scenes": [
+   "attack",
+   "draw",
+   "hurt",
+   "idle",
+   "lose",
+   "set",
+   "start",
+   "win"
+  ],
+  "lines": 26,
+  "voice": "cuong-vi-vn",
+  "style": "trầm, vang, kiêu ngạo"
+ }
+]
