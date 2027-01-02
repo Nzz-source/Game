@@ -296,6 +296,7 @@ Thoát
 <button onclick="toggleSound()" id="btn-sound" class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-medium border border-slate-700 transition">
 🔊 Âm Thanh
 </button>
+<button onclick="toggleMusic()" id="btn-music" class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-medium border border-slate-700 transition">🎵 Nhạc</button>
 <button onclick="openModal('modal-rules')" class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-medium border border-slate-700 transition">
 📜 Luật Chơi
 </button>
@@ -4925,6 +4926,239 @@ const flip = h % 2 && art && !own[name] && !name.includes('Einstein') ? 'transla
 return `<svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid meet" class="w-full h-full" style="background:${sky}"><rect x="-150" width="400" height="70" fill="${sky}"/><circle cx="50" cy="38" r="${28 + h % 9}" fill="${glow}" opacity=".55"/>${stars}${decor}<path d="M-150 62Q${20 + h % 30} ${52 + h % 7} 100 63T250 60V70H-150Z" fill="${land}"/><g transform="${flip}">${subject}</g>${extras}</svg>`;
 }
 CARD_DB.forEach(c => c.art = paintCard(c));
+// ==================== ÂM THANH THẬT (thay cho tiếng tổng hợp) ====================
+const SFX_FILES = {
+draw: ['https://anvolworks.com/games/sounds/casino-audio/card-slide-1.mp3', 0.5],
+attack: ['https://anvolworks.com/games/sounds/impact-sounds/impactSoft_heavy_001.mp3', 0.45],
+damage: ['https://anvolworks.com/games/sounds/impact-sounds/impactSoft_heavy_003.mp3', 0.45],
+summon: ['https://anvolworks.com/games/sounds/casino-audio/card-place-2.mp3', 0.55],
+spell: ['https://anvolworks.com/games/sounds/opengameart/chime-1.mp3', 0.35],
+buff: ['https://anvolworks.com/games/sounds/opengameart/bell-2.mp3', 0.3],
+coin: ['https://anvolworks.com/games/sounds/rpg-audio/handleCoins.mp3', 0.4],
+trap: ['https://anvolworks.com/games/sounds/impact-sounds/impactBell_heavy_002.mp3', 0.35],
+destroy: ['https://anvolworks.com/games/sounds/impact-sounds/impactSoft_heavy_004.mp3', 0.35],
+win: ['https://anvolworks.com/games/sounds/opengameart/bell-1.mp3', 0.45],
+lose: ['https://anvolworks.com/games/sounds/impact-sounds/impactBell_heavy_001.mp3', 0.35],
+};
+const sfxAudio = {}, sfxLast = {};
+Object.entries(SFX_FILES).forEach(([name, [url]]) => {
+const a = new Audio();
+a.preload = 'auto';
+a.src = url;
+a.addEventListener('error', () => { a.failed = true; });
+sfxAudio[name] = a;
+});
+const synthSfx = playSfx;
+// Phát file thật; nếu chưa tải được (mất mạng) thì dùng tiếng tổng hợp cũ
+playSfx = function(type) {
+if (!soundEnabled) return;
+const a = sfxAudio[type];
+if (!a || a.failed) return ['win', 'lose', 'click', 'destroy', 'unlock', 'chime', 'whoosh'].includes(type) ? undefined : synthSfx(type);
+const now = performance.now();
+if (now - (sfxLast[type] || 0) < 60) return;
+sfxLast[type] = now;
+try {
+const node = a.cloneNode();
+node.volume = SFX_FILES[type][1] * 0.8;
+node.play().catch(() => { if (!['win', 'lose', 'click', 'destroy', 'unlock', 'chime', 'whoosh'].includes(type)) synthSfx(type); });
+} catch (e) { synthSfx(type); }
+};
+// Tiếng bấm cho mọi nút, tiếng nổ khi quái bị tiêu diệt, tiếng thắng thua
+const soundDestroy = destroyMonster;
+destroyMonster = function(side, idx) {
+const had = gameState?.[side]?.monsters[idx];
+soundDestroy(side, idx);
+if (had && gameState?.[side]?.monsters[idx] === null) playSfx('destroy');
+};
+const soundEnd = triggerEndgameModal;
+triggerEndgameModal = function(didWin, reason) { playSfx(didWin ? 'win' : 'lose'); return soundEnd(didWin, reason); };
+// ==================== NHẠC NỀN (tự soạn bằng Web Audio, không cần tải file) ====================
+// Sảnh: La thứ, chậm, huyền bí. Trận đấu: Rê thứ, nhanh, dồn dập với trống trận và dàn dây.
+const Midi = n => 440 * Math.pow(2, (n - 69) / 12);
+const TRACKS = {
+lobby: {
+bpm: 68,
+chords: [[45, 3], [41, 4], [48, 4], [40, 4]],
+melody: [
+[[0, 76, 5], [6, 79, 2], [8, 81, 8]],
+[[0, 77, 5], [6, 76, 2], [8, 72, 8]],
+[[0, 72, 3], [3, 76, 3], [6, 79, 6], [12, 76, 4]],
+[[0, 80, 5], [6, 76, 2], [8, 71, 4], [12, 68, 4]]
+]
+},
+duel: {
+bpm: 104,
+chords: [[38, 3], [34, 4], [36, 4], [33, 4]],
+melody: [
+[[0, 74, 3], [4, 77, 3], [8, 81, 4], [12, 79, 2], [14, 77, 2]],
+[[0, 77, 3], [4, 74, 3], [8, 70, 4], [12, 74, 4]],
+[[0, 76, 3], [4, 79, 3], [8, 84, 4], [12, 79, 4]],
+[[0, 81, 3], [4, 76, 3], [8, 73, 4], [12, 74, 4]]
+]
+}
+};
+function buildMusic(ctx, out) {
+const tone = (type, freq, t, dur, vol, cut = 1400, att = 0.02, det = 0) => {
+const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+o.type = type; o.frequency.value = freq; o.detune.value = det;
+f.type = 'lowpass'; f.frequency.value = cut;
+g.gain.setValueAtTime(0.0001, t);
+g.gain.linearRampToValueAtTime(vol, t + att);
+g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+o.connect(f); f.connect(g); g.connect(out);
+o.start(t); o.stop(t + dur + 0.05);
+};
+const boom = (t, vol, f0 = 120) => {
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type = 'sine';
+o.frequency.setValueAtTime(f0, t);
+o.frequency.exponentialRampToValueAtTime(38, t + 0.35);
+g.gain.setValueAtTime(vol, t);
+g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+o.connect(g); g.connect(out);
+o.start(t); o.stop(t + 0.75);
+};
+const bell = (freq, t, dur, vol) => {
+tone('sine', freq, t, dur, vol, 5000, 0.01);
+tone('sine', freq * 2.01, t, dur * 0.5, vol * 0.3, 5000, 0.01);
+};
+// Phát một bước 1/16 của bài
+return function playStep(name, step, t) {
+const tr = TRACKS[name], spb = 60 / tr.bpm / 4, bar = Math.floor(step / 16), s = step % 16;
+const [root, third] = tr.chords[bar % 4], barLen = spb * 16, duel = name === 'duel';
+if (s === 0) {
+[0, third, 7].forEach((iv, i) => {
+tone('sawtooth', Midi(root + 24 + iv), t, barLen, duel ? 0.03 : 0.028, duel ? 900 : 650, duel ? 0.25 : 0.8, i * 5 - 5);
+tone('sawtooth', Midi(root + 12 + iv), t, barLen, 0.02, 500, 0.6, 6);
+});
+boom(t, duel ? 0.2 : 0.11, duel ? 110 : 80);
+}
+if (duel) {
+if (s % 2 === 0) tone('sawtooth', Midi(root + (s % 8 === 6 ? 12 : 0)), t, spb * 1.7, 0.06, 320, 0.01);
+if (s === 8) boom(t, 0.12, 100);
+if (s === 12 && bar % 2 === 1) boom(t, 0.08, 150);
+if (s === 10 || s === 14) boom(t, 0.05, 170);
+} else {
+const arp = [0, third, 7, 12, 12 + third, 12, 7, third];
+if (s % 2 === 0) tone('triangle', Midi(root + 24 + arp[(s / 2) % 8]), t, spb * 4, 0.05, 2200, 0.01);
+}
+tr.melody[bar % 4].forEach(([at, note, len]) => {
+if (at === s) {
+if (duel) tone('triangle', Midi(note), t, spb * len * 1.1, 0.075, 2600, 0.03);
+else bell(Midi(note), t, spb * len * 1.6, 0.045);
+}
+});
+};
+}
+const Music = (() => {
+let ctx = null, master = null, play = null, timer = null, current = null, target = null, nextT = 0, step = 0;
+let on = true, unlocked = false;
+try { on = localStorage.getItem('aether_music') !== 'off'; } catch (e) {}
+const VOL = 1.0;
+function start() {
+if (ctx) return;
+ctx = new AudioCtx();
+const comp = ctx.createDynamicsCompressor();
+master = ctx.createGain();
+master.gain.value = 0.0001;
+master.connect(comp); comp.connect(ctx.destination);
+play = buildMusic(ctx, master);
+timer = setInterval(() => {
+if (!current || ctx.state !== 'running') return;
+const spb = 60 / TRACKS[current].bpm / 4;
+while (nextT < ctx.currentTime + 0.35) { play(current, step++, nextT); nextT += spb; }
+}, 100);
+}
+function fade(to, secs) {
+master.gain.cancelScheduledValues(ctx.currentTime);
+master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+master.gain.linearRampToValueAtTime(to, ctx.currentTime + secs);
+}
+// Chọn bài theo màn hình, tắt khi người chơi tắt nhạc hoặc âm thanh
+function sync() {
+if (!unlocked) return;
+start();
+const want = on && soundEnabled && !document.hidden ? (document.body.classList.contains('in-duel') ? 'duel' : 'lobby') : null;
+if (want === target) return;
+target = want;
+if (ctx.state === 'suspended') ctx.resume();
+fade(0.0001, 0.7);
+setTimeout(() => {
+if (target !== want) return;
+current = want; step = 0; nextT = ctx.currentTime + 0.1;
+if (want) fade(VOL, 1.2);
+}, 750);
+}
+const unlock = () => { unlocked = true; sync(); };
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, unlock, { once: true }));
+setInterval(sync, 600);
+return {
+toggle() {
+on = !on;
+try { localStorage.setItem('aether_music', on ? 'on' : 'off'); } catch (e) {}
+document.getElementById('btn-music').textContent = on ? '🎵 Nhạc' : '🔕 Tắt Nhạc';
+sync();
+},
+label: () => on ? '🎵 Nhạc' : '🔕 Tắt Nhạc',
+get track() { return current; }
+};
+})();
+window.toggleMusic = () => Music.toggle();
+document.getElementById('btn-music').textContent = Music.label();
+// ==================== GIỌNG NÓI AI (file MP3 nằm trong thư mục voice/) ====================
+const AI_LINES = {"attack": {"ai_attack_01": "Quái thú của ta tấn công mau", "ai_attack_02": "Đây là đòn tấn công của ta", "ai_attack_03": "Tấn công đi quái thú của ta"}, "draw": {"ai_draw_01": "Rút bài !!", "ai_draw_02": "Ta tin vào lá này", "ai_draw_03": "Đây rồi haha !!"}, "hurt": {"ai_hurt_01": "Không quái thú của ta", "ai_hurt_02": "Tại sao người dám !!", "ai_hurt_03": "Thù này ta sẽ trả ở lượt sau"}, "idle": {"ai_idle_01": "Thế trận này có lẽ rất khó", "ai_idle_02": "Buồn ngủ quá ta muốn làm một giấc", "ai_idle_03": "Tiếp tục đi người chơi hahaha", "ai_idle_04": "Một trận chiến tuyệt vời nhỉ"}, "lose": {"ai_lose_01": "AAA Tại sao chứ sai lầm sai lầm của ta", "ai_lose_02": "Được rồi chiến binh ta chấp nhận trận thua này", "ai_lose_03": "Được lắm hay thách đấu 1 lần nữa nào"}, "set": {"ai_set_01": "Ta úp lá này", "ai_set_02": "Ta sẽ cho ngươi xem cái bẫy đã chuẩn bị", "ai_set_03": "Sẳn sàng chưa người chơi"}, "start": {"ai_start_01": "Haha trận chiến nay thật tuyệt vời", "ai_start_02": "Ngươi đến đây để thách thức ta ?", "ai_start_03": "Đừng làm ta thất vọng người chơi à", "ai_start_04": "Đã lâu rồi mới có kẻ thách thức ta"}, "win": {"ai_win_01": "Haha kẻ yếu đuối như người sao đáng thắng", "ai_win_02": "Đúng như ta nghĩ người cần rèn luyện nhiều thêm đó", "ai_win_03": "Lại một chiến thắng vào bộ sưu tập"}};
+let voiceBusy = false, voiceLast = {};
+function aiSay(kind, chance = 1) {
+if (!soundEnabled || !gameState || gameState.isOnline || gameState.over && !['win', 'lose'].includes(kind)) return;
+if (voiceBusy || Math.random() > chance) return;
+const ids = Object.keys(AI_LINES[kind]);
+let id = ids[Math.floor(Math.random() * ids.length)];
+if (ids.length > 1 && id === voiceLast[kind]) id = ids[(ids.indexOf(id) + 1) % ids.length];
+voiceLast[kind] = id;
+voiceBusy = true;
+const audio = new Audio(`voice/${id}.mp3`);
+audio.volume = 0.95;
+const done = () => { voiceBusy = false; document.getElementById('ai-caption')?.classList.add('hidden'); };
+audio.addEventListener('ended', done);
+audio.addEventListener('error', done);
+audio.play().then(() => {
+let cap = document.getElementById('ai-caption');
+if (!cap) {
+cap = document.createElement('div');
+cap.id = 'ai-caption';
+cap.className = 'hidden fixed left-1/2 z-[65] px-4 py-2 rounded-xl text-sm font-bold text-amber-100 text-center';
+cap.style.cssText = 'transform:translateX(-50%);top:92px;max-width:90vw;background:rgba(20,8,30,.88);border:1px solid #f59e0b;pointer-events:none';
+document.body.appendChild(cap);
+}
+cap.textContent = '🤖 ' + AI_LINES[kind][id];
+cap.classList.remove('hidden');
+}).catch(done);
+}
+const voiceStart = window.startDuel;
+window.startDuel = function(...a) {
+const r = voiceStart.apply(this, a);
+voiceBusy = false;
+setTimeout(() => aiSay('start'), 1500);
+return r;
+};
+const voiceTurn = processStartOfTurnEffects;
+processStartOfTurnEffects = function(side) { const r = voiceTurn(side); if (side === 'opp') aiSay('draw', 0.35); return r; };
+const voiceTraps = aiSetTraps;
+aiSetTraps = function(level) {
+const before = gameState.opp.st.filter(Boolean).length;
+voiceTraps(level);
+if (gameState.opp.st.filter(Boolean).length > before) aiSay('set', 0.7);
+};
+const voiceAttack = executeAttack;
+executeAttack = function(attSide, attIdx, defSide, defIdx) {
+const hit = attSide === 'me' && defSide === 'opp' && defIdx !== null && gameState?.opp.monsters[defIdx];
+if (attSide === 'opp') aiSay('attack', 0.5);
+else if (hit) aiSay('hurt', 0.6);
+return voiceAttack(attSide, attIdx, defSide, defIdx);
+};
+const voiceEnd = triggerEndgameModal;
+triggerEndgameModal = function(didWin, reason) { if (gameState && !gameState.isOnline) { voiceBusy = false; aiSay(didWin ? 'lose' : 'win'); } return voiceEnd(didWin, reason); };
+setInterval(() => { if (gameState && !gameState.over && document.body.classList.contains('in-duel')) aiSay('idle', 0.35); }, 22000);
 // Số lá trong kho và các lá bay trang trí ở sảnh
 document.querySelectorAll('.pool-count').forEach(el => el.textContent = CARD_DB.filter(c => !c.extra).length);
 document.querySelectorAll('.all-count').forEach(el => el.textContent = CARD_DB.length);
@@ -5173,4 +5407,5 @@ restoreSession();
 </script>
 </body>
 </html>
+
 
